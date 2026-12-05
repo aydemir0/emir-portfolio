@@ -1,8 +1,8 @@
-// Experience — professional and internship history
-// Ordered for the homepage journey: first professional milestone to latest.
+// Experience — professional, venture, and internship history (strictly separated from built projects)
 
 export interface ExperienceEntry {
   company: string;
+  kind: "Founder / Venture" | "Engineering Internship" | "AI Engineering Program" | "ICT Internship";
   role: string;
   location?: string;
   date: string;
@@ -12,43 +12,46 @@ export interface ExperienceEntry {
 
 export const experience: ExperienceEntry[] = [
   {
-    company: "SBA Muhendislik",
-    role: "Engineering Intern",
-    location: "Antalya",
-    date: "2026",
-    points: [
-      "PLC programming and industrial automation",
-      "Hardware/software communication and diagnostics",
-      "Industrial control troubleshooting",
-    ],
-  },
-  {
     company: "Nef Ajans",
-    role: "Founder & Developer",
+    kind: "Founder / Venture",
+    role: "Founder & Full-Stack Developer",
     date: "Jan 2026 – Present",
     points: [
       "End-to-end digital project ownership — requirements through production deployment",
-      "Technical and operational decision-making across client engagements",
-      "Built Ada Tarim web presence: architecture, implementation, SEO foundation",
+      "Full-stack web architecture, implementation, and technical SEO foundations",
       "Client communication, scope definition, and delivery management",
     ],
   },
   {
-    company: "FlyRank",
-    role: "AI & Frontend Engineering",
+    company: "SBA Mühendislik",
+    kind: "Engineering Internship",
+    role: "Engineering Intern",
+    location: "Antalya",
     date: "2026",
     points: [
-      "Applied AI fluency and general AI engineering concepts in a structured program",
-      "Frontend AI integration work as part of assigned engineering tasks",
-      "Completed capstone project — AI Fluency certification awarded",
+      "PLC programming and industrial automation workflows",
+      "Hardware/software communication and field diagnostics",
+      "Industrial control troubleshooting and system verification",
     ],
   },
   {
-    company: "Ditravo",
-    role: "Information & Communication Technologies",
+    company: "FlyRank",
+    kind: "AI Engineering Program",
+    role: "AI & Frontend Engineering",
     date: "2026",
     points: [
-      "Worked in information and communication technologies, contributing to applied technical processes, digital systems exposure, and operational support.",
+      "Applied AI fluency and structured AI engineering workflows in production tasks",
+      "Frontend AI capability integration, streaming interface design, and prompt evaluation",
+    ],
+    note: "Completed capstone project — AI Fluency certification awarded",
+  },
+  {
+    company: "Ditravo",
+    kind: "ICT Internship",
+    role: "Information & Communication Technologies Intern",
+    date: "2026",
+    points: [
+      "Contributed to applied ICT processes, digital systems operations, and technical support workflows",
     ],
   },
 ];

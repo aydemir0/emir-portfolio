@@ -1,23 +1,65 @@
 @import "tailwindcss";
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 
-:root {
-  /* Light theme — warm off-white paper tone */
+:root,
+[data-theme='light'] {
+  /* Light theme — warm off-white paper & gallery white */
   --background: #F7F6F3;
   --foreground: #0A0C10;
-  --muted: #64748B;
-  --accent: #0055FF; /* Piercing Electric Cobalt */
+  --muted: #525866;
+  --accent: #0055FF;
   --card: #FFFFFF;
   --card-border: #E2E8F0;
+
+  /* Animus Light Gallery Studio Tokens */
+  --studio-hero-bg: #f2f2ee;
+  --studio-work-bg: #ffffff;
+  --studio-monolith-bg: #e7e7e0;
+  --studio-orb-bg: #f5f5f1;
+  --studio-stone-bg: #e3e4e0;
+  --studio-stone-alt: #d8d9d4;
+  --studio-partner-bg: #ffffff;
+  --studio-partner-card: #f2f3f5;
+  --studio-footer-bg: #ecece6;
+  --studio-drawer-bg: #f8f8f5;
+
+  --studio-ink: #111215;
+  --studio-ink-soft: #262932;
+  --studio-muted: #555b68;
+  --studio-rule: rgba(17, 18, 21, 0.13);
+  --studio-btn-border: rgba(17, 18, 21, 0.34);
+  --studio-eyebrow: #3851e5;
+  --studio-input-bg: #ffffff;
 }
 
 [data-theme='dark'] {
-  /* Dark theme — deep graphite, not blue-tinted */
+  /* Dark theme — deep graphite & carbon studio */
   --background: #0A0C0F;
   --foreground: #F0F0EE;
   --muted: #8A9AB0;
-  --accent: #3377FF; /* Bright Electric Cobalt */
+  --accent: #3377FF;
   --card: #0F1116;
   --card-border: #1C2028;
+
+  /* Animus Dark Carbon Studio Tokens */
+  --studio-hero-bg: #17181c;
+  --studio-work-bg: #1f2128;
+  --studio-monolith-bg: #08090d;
+  --studio-orb-bg: #14151a;
+  --studio-stone-bg: #1b1d24;
+  --studio-stone-alt: #232630;
+  --studio-partner-bg: #131419;
+  --studio-partner-card: #1c1e26;
+  --studio-footer-bg: #050609;
+  --studio-drawer-bg: #0d0f15;
+
+  --studio-ink: #ffffff;
+  --studio-ink-soft: rgba(245, 246, 248, 0.84);
+  --studio-muted: rgba(245, 246, 248, 0.62);
+  --studio-rule: rgba(255, 255, 255, 0.14);
+  --studio-btn-border: rgba(255, 255, 255, 0.34);
+  --studio-eyebrow: #fedc5d;
+  --studio-input-bg: #141822;
 }
 
 @theme inline {

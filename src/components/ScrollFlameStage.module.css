@@ -1,0 +1,257 @@
+.track {
+  position: relative;
+  height: 300vh;
+  background: var(--studio-orb-bg);
+  color: var(--studio-ink);
+  transition: background-color 240ms ease, color 240ms ease;
+}
+
+.stickyViewport {
+  position: sticky;
+  top: 0;
+  min-height: 100svh;
+  width: 100%;
+  padding: 5.5rem 2.5rem 4rem;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+.dots {
+  position: absolute;
+  left: 2.25rem;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  z-index: 5;
+}
+
+.dot {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  border: 1px solid transparent;
+  background: transparent;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  cursor: pointer;
+  transition: border-color 220ms ease;
+}
+
+.dot::after {
+  content: "";
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--studio-muted);
+  transition: background 220ms ease, transform 220ms ease;
+}
+
+.dotActive {
+  border-color: var(--studio-ink);
+}
+
+.dotActive::after {
+  background: var(--studio-ink);
+  transform: scale(1.2);
+}
+
+.stageInner {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2.15rem;
+  text-align: center;
+  max-width: 78rem;
+}
+
+.stepCounter {
+  font-family: var(--font-pixel), var(--font-geist-mono), monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--studio-muted);
+}
+
+.wordsRow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(1.1rem, 2.7vw, 2.75rem);
+  font-size: clamp(2.65rem, 5.8vw, 5.35rem);
+  font-weight: 400;
+  letter-spacing: -0.022em;
+  line-height: 1;
+}
+
+.wordBeforeA {
+  display: inline-block;
+  transform: translateY(-34px) rotate(5deg);
+  animation: wobbleWordA 1.35s steps(3, end) infinite;
+}
+
+.wordBeforeB {
+  display: inline-block;
+  transform: translateY(-6px) rotate(-5deg);
+  animation: wobbleWordB 1.5s steps(3, end) infinite;
+}
+
+.wordAfterA {
+  display: inline-block;
+  transform: translateY(18px) rotate(-4deg);
+  animation: wobbleWordB 1.4s steps(3, end) infinite;
+}
+
+.wordAfterB {
+  display: inline-block;
+  transform: translateY(38px) rotate(4deg);
+  animation: wobbleWordA 1.6s steps(3, end) infinite;
+}
+
+.orbButton {
+  position: relative;
+  width: clamp(168px, 16.5vw, 232px);
+  height: clamp(168px, 16.5vw, 232px);
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: transparent;
+  box-shadow:
+    0 28px 70px rgba(0, 0, 0, 0.38),
+    0 0 60px rgba(93, 98, 251, 0.18);
+  cursor: pointer;
+  overflow: hidden;
+  flex-shrink: 0;
+  transition: transform 900ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 500ms ease;
+}
+
+.orbStep0 {
+  transform: scale(1.08);
+}
+
+.orbStep1 {
+  transform: scale(0.92) rotate(14deg);
+}
+
+.orbStep2 {
+  transform: scale(1.36) rotate(-12deg);
+  box-shadow:
+    0 34px 85px rgba(0, 0, 0, 0.45),
+    0 0 85px rgba(253, 106, 107, 0.28);
+}
+
+.orbStep3 {
+  transform: translateY(-10px) scale(0.88);
+}
+
+.caption {
+  margin: 0.75rem 0 0;
+  max-width: 31rem;
+  font-size: 0.98rem;
+  line-height: 1.58;
+  color: var(--studio-muted);
+  transition: opacity 260ms ease;
+}
+
+.ctas {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1.15rem;
+}
+
+@keyframes wobbleWordA {
+  0% {
+    translate: 0 0;
+  }
+  33% {
+    translate: 0.8px -1px;
+  }
+  66% {
+    translate: -0.8px 0.8px;
+  }
+  100% {
+    translate: 0 0;
+  }
+}
+
+@keyframes wobbleWordB {
+  0% {
+    translate: 0 0;
+  }
+  33% {
+    translate: -0.9px 0.8px;
+  }
+  66% {
+    translate: 0.9px -0.7px;
+  }
+  100% {
+    translate: 0 0;
+  }
+}
+
+@media (max-width: 1024px) {
+  .wordsRow {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 768px) {
+  .track {
+    height: 235vh;
+  }
+
+  .stickyViewport {
+    padding: 4.75rem 1.25rem 5.5rem;
+  }
+
+  .dots {
+    left: 50%;
+    top: auto;
+    bottom: 1.75rem;
+    transform: translateX(-50%);
+    flex-direction: row;
+  }
+
+  .wordsRow {
+    flex-direction: column;
+    gap: 0.85rem;
+    font-size: clamp(2.25rem, 9.8vw, 3.05rem);
+  }
+
+  .wordBeforeA,
+  .wordBeforeB,
+  .wordAfterA,
+  .wordAfterB {
+    transform: none;
+  }
+
+  .orbStep2 {
+    transform: scale(1.16);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .track {
+    height: auto;
+  }
+
+  .stickyViewport {
+    position: relative;
+    min-height: 75svh;
+  }
+
+  .wordBeforeA,
+  .wordBeforeB,
+  .wordAfterA,
+  .wordAfterB,
+  .orbButton {
+    animation: none !important;
+    transition: none !important;
+  }
+}

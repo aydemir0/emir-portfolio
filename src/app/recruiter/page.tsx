@@ -3,91 +3,323 @@ import { Metadata } from "next";
 import { profile } from "../../data/profile";
 import { experience } from "../../data/experience";
 import { projects } from "../../data/projects";
+import { CursiveBrandMark } from "../../components/Navbar";
+import { ThemeToggle } from "../../components/ThemeToggle";
 
 export const metadata: Metadata = {
   title: "Recruiter Overview | " + profile.name,
-  description: "A concise overview of " + profile.name + "'s software, AI product, engineering experience and selected work.",
+  description:
+    "A concise overview of " +
+    profile.name +
+    "'s software, AI product, engineering experience and selected work.",
+  alternates: {
+    canonical: "/recruiter",
+  },
 };
 
 export default function RecruiterPage() {
-  const topProjects = projects.filter(p => p.level === 1 || p.level === 2).slice(0, 4);
+  const topProjects = projects.filter((p) => p.level === 1 || p.level === 2).slice(0, 6);
 
   return (
-    <main className="min-h-screen bg-background text-foreground p-8 md:p-16 max-w-4xl mx-auto print:p-0 print:bg-white print:text-black">
-      <header className="mb-12 border-b border-card-border pb-8 print:border-gray-300">
-        <h1 className="text-4xl font-bold tracking-tight mb-2">{profile.name}</h1>
-        <h2 className="text-xl text-muted font-medium mb-6 print:text-gray-600">{profile.title}</h2>
-        
-        <div className="inline-flex items-center gap-2 px-3 py-1 bg-accent/10 text-accent text-sm font-medium rounded-full mb-8 print:border print:border-gray-300 print:bg-transparent print:text-black">
-          {profile.availability}
-        </div>
-
-        <div className="flex flex-wrap gap-4 mt-2 print:hidden">
-          <a href={profile.socials.cv} target="_blank" className="px-5 py-2 bg-foreground text-background font-medium rounded hover:opacity-90 transition-opacity">View CV</a>
-          <a href={profile.socials.github} target="_blank" rel="noreferrer" className="px-5 py-2 border border-card-border rounded hover:border-muted transition-colors">GitHub</a>
-          <a href={profile.socials.linkedin} target="_blank" rel="noreferrer" className="px-5 py-2 border border-card-border rounded hover:border-muted transition-colors">LinkedIn</a>
-          <Link href="/" className="px-5 py-2 border border-card-border rounded hover:border-muted transition-colors">Full Portfolio</Link>
-        </div>
-        
-        {/* Print-only links summary */}
-        <div className="hidden print:block text-sm text-gray-600 space-y-1 mt-4">
-          <p>Portfolio: https://emir-portfolio-two.vercel.app</p>
-          <p>Email: {profile.socials.email}</p>
-          <p>GitHub: github.com/aydemir0</p>
-          <p>LinkedIn: linkedin.com/in/muhammed-emir-aydın-305423200</p>
+    <div
+      className="min-h-screen transition-colors duration-200 print:bg-white print:text-black"
+      style={{ background: "var(--studio-hero-bg)", color: "var(--studio-ink)" }}
+    >
+      <header
+        className="sticky top-0 z-50 w-full backdrop-blur-xl border-b print:hidden"
+        style={{
+          background: "color-mix(in srgb, var(--studio-hero-bg) 88%, transparent)",
+          borderColor: "var(--studio-rule)",
+        }}
+      >
+        <div className="mx-auto max-w-5xl px-4 sm:px-8 h-[4.5rem] flex items-center justify-between">
+          <div className="flex items-center gap-4 sm:gap-6">
+            <Link href="/" aria-label="Muhammed Emir Aydın — home" className="hover:opacity-80 transition-opacity">
+              <CursiveBrandMark className="h-7 w-auto" />
+            </Link>
+            <Link
+              href="/"
+              className="font-mono text-xs uppercase tracking-[0.12em] opacity-75 hover:opacity-100 transition-opacity"
+            >
+              ← Full Portfolio
+            </Link>
+          </div>
+          <ThemeToggle />
         </div>
       </header>
 
-      <section className="mb-12">
-        <h3 className="text-sm font-mono text-muted uppercase tracking-wider mb-6 print:text-gray-500">Quick Profile</h3>
-        <ul className="space-y-3 text-lg print:text-base">
-          <li><strong>Role:</strong> {profile.education.degree} student ({profile.education.year})</li>
-          <li><strong>Education:</strong> {profile.education.university} (Expected 2027)</li>
-          <li><strong>Background:</strong> Technical Founder & Developer</li>
-          <li><strong>Current Focus:</strong> Full-stack web, AI systems, mobile</li>
-        </ul>
-      </section>
+      <main id="main-content" className="px-4 sm:px-8 py-10 sm:py-16 max-w-5xl mx-auto print:p-0">
+        {/* Fast-Scan Studio Executive Header */}
+        <div
+          className="mb-12 pb-10 border-b print:border-gray-300"
+          style={{ borderColor: "var(--studio-rule)" }}
+        >
+          <p
+            className="font-mono text-[11px] uppercase tracking-[0.16em] mb-3 print:hidden"
+            style={{ color: "var(--studio-eyebrow)" }}
+          >
+            00 / EXECUTIVE BRIEF · FAST REVIEW
+          </p>
+          <h1 className="text-4xl sm:text-6xl font-normal tracking-[-0.025em] mb-2">
+            {profile.name}
+          </h1>
+          <h2
+            className="text-lg sm:text-xl font-normal mb-6 print:text-gray-600"
+            style={{ color: "var(--studio-muted)" }}
+          >
+            {profile.title}
+          </h2>
 
-      <section className="mb-12">
-        <h3 className="text-sm font-mono text-muted uppercase tracking-wider mb-6 print:text-gray-500">Featured Proof</h3>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 print:grid-cols-1 print:gap-4">
-          {topProjects.map((p, i) => (
-            <div key={p.title} className="p-5 border border-card-border rounded-lg print:border-gray-300">
-              <h4 className="font-bold text-lg mb-1">{i + 1}. {p.title}</h4>
-              <p className="text-sm text-muted print:text-gray-600">{p.description}</p>
-            </div>
-          ))}
-        </div>
-      </section>
+          <div
+            className="inline-flex items-center gap-2.5 px-4 py-2 rounded-[3px] border text-sm mb-7 print:border-gray-300 print:bg-transparent print:text-black"
+            style={{
+              background: "var(--studio-partner-card)",
+              borderColor: "var(--studio-rule)",
+              color: "var(--studio-ink)",
+            }}
+          >
+            <span className="w-2 h-2 rounded-full bg-[#4ade80] shrink-0 print:hidden" />
+            <span>{profile.availability}</span>
+          </div>
 
-      <section className="mb-12">
-        <h3 className="text-sm font-mono text-muted uppercase tracking-wider mb-6 print:text-gray-500">Core Skills</h3>
-        <div className="flex flex-wrap gap-2 print:gap-1">
-          {[...profile.skills.languages, ...profile.skills.web, ...profile.skills.ai].map((skill) => (
-            <span key={skill} className="px-3 py-1 bg-card border border-card-border rounded text-sm print:border-gray-300 print:bg-transparent">
-              {skill}
-            </span>
-          ))}
-        </div>
-      </section>
+          <div className="flex flex-wrap gap-3 mt-1 print:hidden">
+            <a
+              href={profile.socials.cv}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="px-5 py-2.5 rounded-[3px] bg-[#fedc5d] text-[#111215] border border-[#111215] text-sm font-semibold hover:opacity-90 transition-opacity"
+            >
+              View CV
+            </a>
+            <a
+              href={profile.socials.calendar}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="px-5 py-2.5 rounded-[3px] border text-sm font-medium hover:opacity-80 transition-opacity"
+              style={{ borderColor: "var(--studio-btn-border)" }}
+            >
+              Schedule a Call ↗
+            </a>
+            <a
+              href={profile.socials.github}
+              target="_blank"
+              rel="noreferrer"
+              className="px-5 py-2.5 rounded-[3px] border text-sm font-medium hover:opacity-80 transition-opacity"
+              style={{ borderColor: "var(--studio-btn-border)" }}
+            >
+              GitHub
+            </a>
+            <a
+              href={profile.socials.linkedin}
+              target="_blank"
+              rel="noreferrer"
+              className="px-5 py-2.5 rounded-[3px] border text-sm font-medium hover:opacity-80 transition-opacity"
+              style={{ borderColor: "var(--studio-btn-border)" }}
+            >
+              LinkedIn
+            </a>
+            <a
+              href={`mailto:${profile.socials.email}`}
+              className="px-5 py-2.5 rounded-[3px] border text-sm font-medium hover:opacity-80 transition-opacity"
+              style={{ borderColor: "var(--studio-btn-border)" }}
+            >
+              Email
+            </a>
+          </div>
 
-      <section className="mb-12">
-        <h3 className="text-sm font-mono text-muted uppercase tracking-wider mb-6 print:text-gray-500">Experience</h3>
-        <div className="space-y-6">
-          {experience.map(exp => (
-            <div key={exp.company}>
-              <h4 className="font-bold text-lg">{exp.company} <span className="text-sm font-normal text-muted ml-2">{exp.date}</span></h4>
-              <p className="text-accent font-medium mb-2 print:text-black">{exp.role}</p>
-              <ul className="list-disc list-inside text-sm text-muted print:text-gray-600 space-y-1">
-                {exp.points.map((pt, i) => (
-                  <li key={i}>{pt}</li>
-                ))}
-              </ul>
-            </div>
-          ))}
+          <div className="hidden print:block text-sm text-gray-600 space-y-1 mt-4">
+            <p>Portfolio: https://emir-portfolio-two.vercel.app</p>
+            <p>Email: {profile.socials.email}</p>
+            <p>GitHub: github.com/aydemir0</p>
+            <p>LinkedIn: linkedin.com/in/muhammed-emir-aydın-305423200</p>
+          </div>
         </div>
-      </section>
-      
-    </main>
+
+        {/* 01 / Snapshot */}
+        <section className="mb-14">
+          <h3
+            className="text-xs font-mono uppercase tracking-[0.14em] mb-5 print:text-gray-500"
+            style={{ color: "var(--studio-eyebrow)" }}
+          >
+            01 / Quick Profile
+          </h3>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {[
+              { k: "Role", v: `${profile.education.degree} student (${profile.education.year})` },
+              { k: "Education", v: `${profile.education.university} (Expected 2027)` },
+              { k: "Background", v: "Technical Founder & Full-Stack Developer" },
+              { k: "Current Focus", v: "Applied AI systems, full-stack web & mobile" },
+            ].map((row) => (
+              <div
+                key={row.k}
+                className="p-4 rounded-xl border print:border-gray-300"
+                style={{
+                  background: "var(--studio-partner-card)",
+                  borderColor: "var(--studio-rule)",
+                }}
+              >
+                <span className="block font-mono text-[11px] uppercase mb-1" style={{ color: "var(--studio-muted)" }}>
+                  {row.k}
+                </span>
+                <span className="text-sm sm:text-base font-medium">{row.v}</span>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* 02 / Featured Proof (Projects Strictly Separated) */}
+        <section className="mb-14">
+          <h3
+            className="text-xs font-mono uppercase tracking-[0.14em] mb-5 print:text-gray-500"
+            style={{ color: "var(--studio-eyebrow)" }}
+          >
+            02 / Selected Engineering Projects
+          </h3>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5 print:grid-cols-1 print:gap-4">
+            {topProjects.map((p, i) => (
+              <div
+                key={p.title}
+                className="p-5 sm:p-6 rounded-2xl border flex flex-col justify-between print:border-gray-300 print:bg-transparent"
+                style={{
+                  background: "var(--studio-partner-card)",
+                  borderColor: "var(--studio-rule)",
+                }}
+              >
+                <div>
+                  <div className="flex items-start justify-between gap-2 mb-2">
+                    <h4 className="font-medium text-lg">
+                      0{i + 1}. {p.title}
+                    </h4>
+                    <span className="text-[11px] font-mono shrink-0" style={{ color: "var(--studio-eyebrow)" }}>
+                      {p.status}
+                    </span>
+                  </div>
+                  <p className="text-sm leading-relaxed mb-4 print:text-gray-600" style={{ color: "var(--studio-ink-soft)" }}>
+                    {p.description}
+                  </p>
+                </div>
+                <div>
+                  <div className="flex flex-wrap gap-1.5 mb-3">
+                    {p.stack.map((tech) => (
+                      <span
+                        key={tech}
+                        className="px-2.5 py-0.5 text-xs font-mono rounded-[3px] border print:border-gray-300"
+                        style={{
+                          background: "var(--studio-work-bg)",
+                          borderColor: "var(--studio-rule)",
+                          color: "var(--studio-muted)",
+                        }}
+                      >
+                        {tech}
+                      </span>
+                    ))}
+                  </div>
+                  {p.links.length > 0 && (
+                    <div
+                      className="flex flex-wrap gap-4 pt-3 border-t text-xs font-mono print:hidden"
+                      style={{ borderColor: "var(--studio-rule)" }}
+                    >
+                      {p.links.map((link) =>
+                        link.external ? (
+                          <a
+                            key={link.label}
+                            href={link.href}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="hover:underline"
+                            style={{ color: "var(--studio-eyebrow)" }}
+                          >
+                            {link.label} ↗
+                          </a>
+                        ) : (
+                          <Link
+                            key={link.label}
+                            href={link.href}
+                            className="hover:underline"
+                            style={{ color: "var(--studio-eyebrow)" }}
+                          >
+                            {link.label} →
+                          </Link>
+                        )
+                      )}
+                    </div>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* 03 / Experience & Internships */}
+        <section className="mb-14">
+          <h3
+            className="text-xs font-mono uppercase tracking-[0.14em] mb-5 print:text-gray-500"
+            style={{ color: "var(--studio-eyebrow)" }}
+          >
+            03 / Experience &amp; Internships
+          </h3>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            {experience.map((exp) => (
+              <div
+                key={exp.company}
+                className="p-5 sm:p-6 rounded-2xl border print:border-gray-300"
+                style={{
+                  background: "var(--studio-partner-card)",
+                  borderColor: "var(--studio-rule)",
+                }}
+              >
+                <span className="block font-mono text-[10.5px] uppercase tracking-[0.12em] mb-1" style={{ color: "var(--studio-eyebrow)" }}>
+                  {exp.kind}
+                </span>
+                <h4 className="font-medium text-lg">
+                  {exp.company}{" "}
+                  <span className="text-xs font-mono ml-1.5" style={{ color: "var(--studio-muted)" }}>
+                    {exp.date}
+                  </span>
+                </h4>
+                <p className="text-xs mb-3 print:text-black" style={{ color: "var(--studio-muted)" }}>
+                  {exp.role}
+                </p>
+                <ul className="list-disc list-inside text-sm space-y-1.5 print:text-gray-600" style={{ color: "var(--studio-ink-soft)" }}>
+                  {exp.points.map((pt, i) => (
+                    <li key={i}>{pt}</li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* 04 / Core Technical Stack */}
+        <section className="mb-8">
+          <h3
+            className="text-xs font-mono uppercase tracking-[0.14em] mb-4 print:text-gray-500"
+            style={{ color: "var(--studio-eyebrow)" }}
+          >
+            04 / Core Skills
+          </h3>
+          <div className="flex flex-wrap gap-2 print:gap-1">
+            {[
+              ...profile.skills.languages,
+              ...profile.skills.web,
+              ...profile.skills.ai,
+              ...profile.skills.mobile,
+              ...profile.skills.testing,
+            ].map((skill) => (
+              <span
+                key={skill}
+                className="px-3 py-1.5 rounded-[3px] border text-xs sm:text-sm print:border-gray-300 print:bg-transparent"
+                style={{
+                  background: "var(--studio-partner-card)",
+                  borderColor: "var(--studio-rule)",
+                }}
+              >
+                {skill}
+              </span>
+            ))}
+          </div>
+        </section>
+      </main>
+    </div>
   );
 }

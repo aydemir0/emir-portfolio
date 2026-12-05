@@ -1,527 +1,926 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
 import { CopyEmailButton } from "../components/CopyEmailButton";
-import ContactForm from "../components/ContactForm";
-import { Navbar } from "../components/Navbar";
-import { ShaderHeroBackground } from "../components/shader/ShaderHeroBackground";
+import { IntroCurtain } from "../components/IntroCurtain";
+import { CycleText } from "../components/KineticTitle";
+import { CursiveBrandMark, Navbar } from "../components/Navbar";
+import { PartnerEmblem } from "../components/PartnerEmblem";
+import { ScrollFlameStage } from "../components/ScrollFlameStage";
+import { StudioCursor } from "../components/StudioCursor";
+import { StudioLiveReel } from "../components/StudioLiveReel";
+import { WobbleLinesCanvas } from "../components/WobbleLinesCanvas";
 import { community } from "../data/community";
 import { experience } from "../data/experience";
 import { profile } from "../data/profile";
 import styles from "./page.module.css";
 
-const hitCapabilities = [
-  "Streaming AI Chat",
-  "Structured Analysis",
-  "Tool-driven Workflows",
-  "Prompt-injection Defense",
-  "Resilience & Checkpointing",
-  "Prioritizer Agent",
-  "Deterministic Fallback",
-  "Behavioral Evaluation",
-];
+const ContactForm = dynamic(() => import("../components/ContactForm"));
+const ShowreelModal = dynamic(() => import("../components/ShowreelModal"));
 
-const arsenal = [
-  { label: "Languages", skills: profile.skills.languages, proof: "Master of the Sands / full-stack systems", tone: "cobalt" },
-  { label: "Web / Full Stack", skills: profile.skills.web, proof: "Hit.AI / Ada Tarım", tone: "green" },
-  { label: "AI Engineering", skills: profile.skills.ai, proof: "Hit.AI / Codex Engineering Kit", tone: "cobalt" },
-  { label: "Mobile", skills: profile.skills.mobile, proof: "Campus Social", tone: "cyan" },
-  { label: "3D / Interaction", skills: ["React Three Fiber", "Three.js", "WebGL"], proof: "Emir’s Galaxy", tone: "violet" },
-  { label: "Testing / Delivery", skills: profile.skills.testing, proof: "Codex Engineering Kit / Hit.AI", tone: "cobalt" },
-  { label: "Systems / Hardware", skills: profile.skills.hardware, proof: "SBA / Kinetic Energy", tone: "amber" },
-];
+function AnimusBtn({
+  href,
+  onClick,
+  children,
+  bracketOnly = false,
+}: {
+  href?: string;
+  onClick?: () => void;
+  children: React.ReactNode;
+  bracketOnly?: boolean;
+}) {
+  const cls = bracketOnly ? styles.bracketGhostBtn : styles.outlineWipeBtn;
 
-const communityMarks: Record<string, string> = {
-  AIESEC: "AIE",
-  "English Club": "EN",
-  "Erasmus Club": "ER",
-  "Animal Husbandry Community": "AHC",
-};
+  const inner = (
+    <>
+      {bracketOnly && (
+        <>
+          <i aria-hidden="true" className={styles.cTl} />
+          <i aria-hidden="true" className={styles.cTr} />
+          <i aria-hidden="true" className={styles.cBl} />
+          <i aria-hidden="true" className={styles.cBr} />
+        </>
+      )}
+      <span>{children}</span>
+    </>
+  );
 
-const identityNodes = [
-  { key: "ai", label: "AI Systems", proof: "Hit.AI · Codex Engineering Kit", description: "Typed products and inspectable AI workflows", href: "#hit-ai" },
-  { key: "delivery", label: "Web / Product Delivery", proof: "Nef Ajans · Ada Tarım · Ditravo", description: "From brief to production surface", href: "#work" },
-  { key: "mobile", label: "Mobile", proof: "Campus Social", description: "Student-first product experiences", href: "#work" },
-  { key: "hardware", label: "Systems / Hardware", proof: "SBA Mühendislik", description: "Control, diagnostics, and embedded work", href: "#work" },
-  { key: "creative", label: "Creative Engineering", proof: "Emir’s Galaxy · Master of Sands", description: "Interactive worlds with authored feeling", href: "#work" },
-  { key: "community", label: "Community Leadership", proof: "AIESEC · English · Erasmus · AHC", description: "Communication that brings people together", href: "#beyond" },
-] as const;
+  if (onClick && !href) {
+    return (
+      <button type="button" onClick={onClick} className={cls}>
+        {inner}
+      </button>
+    );
+  }
 
-function ActionLink({ href, children, primary = false }: { href: string; children: React.ReactNode; primary?: boolean }) {
-  const external = href.startsWith("http");
+  const targetHref = href || "#contact";
+  const external = targetHref.startsWith("http");
 
   return (
     <a
-      className={`${styles.action} ${primary ? styles.actionPrimary : ""}`}
-      href={href}
+      href={targetHref}
       target={external ? "_blank" : undefined}
-      rel={external ? "noreferrer" : undefined}
+      rel={external ? "noopener noreferrer" : undefined}
+      className={cls}
     >
-      <span>{children}</span>
-      <span aria-hidden="true">↗</span>
+      {inner}
     </a>
   );
 }
 
+/**
+ * Enables smooth desktop mouse click-and-drag horizontal scrolling on any rail,
+ * suppresses accidental link clicks after a drag (>6px), and reports live 0..1 progress.
+ */
+function useDraggableRail() {
+  const ref = useRef<HTMLDivElement>(null);
+  const [dragging, setDragging] = useState(false);
+  const [progress, setProgress] = useState(0.22);
+  const stateRef = useRef({
+    isDown: false,
+    startX: 0,
+    startScrollLeft: 0,
+    movedDistance: 0,
+  });
+
+  const updateProgress = () => {
+    const el = ref.current;
+    if (!el) return;
+    const max = el.scrollWidth - el.clientWidth;
+    if (max <= 0) {
+      setProgress(1);
+      return;
+    }
+    setProgress(Math.min(1, Math.max(0.16, el.scrollLeft / max)));
+  };
+
+  useEffect(() => {
+    const onWindowMouseMove = (e: MouseEvent) => {
+      const st = stateRef.current;
+      const el = ref.current;
+      if (!st.isDown || !el) return;
+      const dx = e.clientX - st.startX;
+      st.movedDistance = Math.max(st.movedDistance, Math.abs(dx));
+      if (st.movedDistance > 4) {
+        e.preventDefault();
+        el.scrollLeft = st.startScrollLeft - dx * 1.25;
+      }
+    };
+
+    const onWindowMouseUp = () => {
+      if (!stateRef.current.isDown) return;
+      stateRef.current.isDown = false;
+      setDragging(false);
+    };
+
+    window.addEventListener("mousemove", onWindowMouseMove);
+    window.addEventListener("mouseup", onWindowMouseUp);
+    return () => {
+      window.removeEventListener("mousemove", onWindowMouseMove);
+      window.removeEventListener("mouseup", onWindowMouseUp);
+    };
+  }, []);
+
+  const onMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (e.button !== 0) return;
+    const el = ref.current;
+    if (!el) return;
+    stateRef.current = {
+      isDown: true,
+      startX: e.clientX,
+      startScrollLeft: el.scrollLeft,
+      movedDistance: 0,
+    };
+    setDragging(true);
+  };
+
+  const onClickCapture = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (stateRef.current.movedDistance > 6) {
+      e.preventDefault();
+      e.stopPropagation();
+      stateRef.current.movedDistance = 0;
+    }
+  };
+
+  const onDragStart = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+  };
+
+  const scrollByCards = (dir: -1 | 1) => {
+    const el = ref.current;
+    if (!el) return;
+    el.scrollBy({ left: dir * 450, behavior: "smooth" });
+  };
+
+  const scrubToClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    const el = ref.current;
+    if (!el) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const ratio = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+    const max = el.scrollWidth - el.clientWidth;
+    el.scrollTo({ left: ratio * max, behavior: "smooth" });
+  };
+
+  const railProps = {
+    onScroll: updateProgress,
+    onMouseDown,
+    onClickCapture,
+    onDragStart,
+  };
+
+  return [ref, dragging, progress, scrollByCards, scrubToClick, railProps] as const;
+}
+
 export default function Home() {
+  const [heroScroll, setHeroScroll] = useState(0);
+  const [contactOpen, setContactOpen] = useState(false);
+  const [reelOpen, setReelOpen] = useState(false);
+
+  const [workRailRef, workDragging, workProgress, scrollWork, scrubWork, workRailProps] =
+    useDraggableRail();
+
+  useEffect(() => {
+    const prefersReduced =
+      typeof window !== "undefined" &&
+      window.matchMedia &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReduced) return;
+
+    const onScroll = () => {
+      const p = Math.min(1.35, Math.max(0, window.scrollY / 680));
+      setHeroScroll(p);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => {
+    if (!contactOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setContactOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [contactOpen]);
+
   return (
     <div className={styles.shell}>
-      <Navbar />
+      <IntroCurtain />
+      <StudioCursor />
+      <Navbar onOpenContact={() => setContactOpen(true)} />
 
-      <main data-testid="main-content-wrapper">
-        <section id="hero" className={styles.hero}>
-          <div className={styles.shader} aria-hidden="true"><ShaderHeroBackground /></div>
-          <div className={styles.heroGrid} aria-hidden="true" />
-          <div className={styles.heroGlow} aria-hidden="true" />
-          <div className={styles.ghostName} aria-hidden="true">
-            <span>MUHAMMED</span><span>EMIR</span><span>AYDIN</span>
+      <main id="main-content" data-testid="main-content-wrapper">
+        {/* =========================================================
+            00 / ANIMUS DASHED-FILAMENT STUDIO HERO + LIVING REEL
+            ========================================================= */}
+        <section
+          id="hero"
+          data-nav-surface="adaptive"
+          className={styles.homeHeader}
+          style={{ ["--scroll-p" as string]: heroScroll }}
+        >
+          <div className={styles.wobbleBg} aria-hidden="true">
+            <WobbleLinesCanvas />
           </div>
 
-          <div className={styles.heroPortrait}>
-            <Image
-              src="/emir-portrait-2026.jpg"
-              alt="Portrait of Muhammed Emir Aydın"
-              fill
-              priority
-              sizes="(max-width: 767px) 80vw, 46vw"
+          <div className={styles.homeHeaderTop}>
+            <div className={styles.leftPixelIcons} aria-hidden="true">
+              <span />
+              <span />
+              <span />
+            </div>
+
+            <div className={styles.rightTicks} aria-hidden="true">
+              |||||||
+            </div>
+            <div className={styles.madeInVertical} aria-hidden="true">
+              MADE IN TÜRKİYE
+            </div>
+
+            <div className={styles.heroStageCenter}>
+              <h1 className={styles.heroDisplayHeading}>
+                <span className={styles.lineFind}>
+                  <CycleText text="Muhammed" />
+                </span>{" "}
+                <span className={styles.lineYour}>
+                  <CycleText text="Emir" />
+                </span>{" "}
+                <span className={styles.lineFascinating}>
+                  <CycleText text="Aydın" />
+                </span>
+                <span className="sr-only">Muhammed Emir Aydin</span>
+              </h1>
+
+              <button
+                type="button"
+                onClick={() => setReelOpen(true)}
+                data-cursor="PLAY REEL"
+                className={styles.heroVideoWrap}
+                aria-label="Play studio work showreel"
+              >
+                <div className={styles.showreelBackdrop} aria-hidden="true" />
+                <Image
+                  src="/emir-portrait-2026.jpg"
+                  alt="Portrait of Muhammed Emir Aydın"
+                  fill
+                  priority
+                  sizes="(max-width: 768px) 78vw, 50vw"
+                  className={styles.heroPortraitImg}
+                />
+                <div className={styles.heroLiveCanvasOverlay} aria-hidden="true">
+                  <StudioLiveReel variant="hero-overlay" />
+                </div>
+                <div className={styles.reelPlayOverlay} aria-hidden="true">
+                  <span>► PLAY REEL</span>
+                </div>
+              </button>
+            </div>
+
+            <p className={styles.heroCenterTagline}>
+              I design, build, and ship systems that work beyond the demo.
+            </p>
+          </div>
+
+          <div className={styles.homeHeaderLower}>
+            <div className={styles.heroDualCtas}>
+              <AnimusBtn href="#work">See Our Work</AnimusBtn>
+              <AnimusBtn onClick={() => setContactOpen(true)} bracketOnly>
+                Work With Me
+              </AnimusBtn>
+            </div>
+
+            <div className={styles.heroBottomTagline}>
+              <p>AI &amp; Full-Stack Engineering Studio</p>
+              <p>4th-Year Computer Engineering · Founder at Nef Ajans</p>
+            </div>
+
+            <div className={styles.stepNotchLeft} aria-hidden="true" />
+          </div>
+        </section>
+
+        {/* =========================================================
+            01 / SELECTED WORK — DRAGGABLE & BUTTON-SCROLLABLE RAIL
+            ========================================================= */}
+        <section id="work" data-nav-surface="adaptive" className={styles.workSection}>
+          <div className={styles.sectionPad}>
+            <div className={styles.workHeaderGrid}>
+              <div>
+                <p className={styles.microUpper}>01 / Selected Work</p>
+                <h2 className={styles.displayH2}>
+                  <CycleText
+                    text="Helping ambitious ideas become shipped products that actually work."
+                    animate={false}
+                  />
+                  <span className="sr-only">
+                    Helping ambitious ideas become shipped products that actually work.
+                  </span>
+                </h2>
+              </div>
+
+              <div className={styles.workRightCol}>
+                <p>
+                  The best engineering does more than compile. It clarifies complex workflows, earns user trust, and ships cleanly across AI, web, mobile, and 3D.
+                </p>
+
+                <div className={styles.railHeaderControls}>
+                  <button
+                    type="button"
+                    onClick={() => scrollWork(-1)}
+                    aria-label="Previous projects"
+                    className={styles.railArrowCircle}
+                  >
+                    ←
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => scrollWork(1)}
+                    aria-label="Next projects"
+                    className={styles.railArrowCircle}
+                  >
+                    →
+                  </button>
+                  <span className={styles.dragHintLabel} aria-hidden="true">
+                    Drag or click arrows
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className={styles.workRailOuter}>
+            <button
+              type="button"
+              onClick={() => scrollWork(-1)}
+              aria-label="Scroll projects left"
+              className={`${styles.railFloatBtn} ${styles.railFloatPrev}`}
+            >
+              ←
+            </button>
+            <button
+              type="button"
+              onClick={() => scrollWork(1)}
+              aria-label="Scroll projects right"
+              className={`${styles.railFloatBtn} ${styles.railFloatNext}`}
+            >
+              →
+            </button>
+
+            <div
+              ref={workRailRef}
+              {...workRailProps}
+              data-cursor="DRAG"
+              className={`${styles.horizontalWorkRail} ${workDragging ? styles.railDragging : ""}`}
+            >
+              {/* 01: Hit.AI */}
+              <article className={styles.railCard} data-cursor="VIEW">
+                <div className={styles.railMedia}>
+                  <div className={styles.railCanvasWrap}>
+                    <StudioLiveReel variant="hit-ai" />
+                  </div>
+                  <Link href="/projects/hit-ai" className={styles.cardHoverPill}>
+                    Case Study →
+                  </Link>
+                </div>
+                <h3 className={styles.railCleanTitle}>
+                  <Link href="/projects/hit-ai">Hit.AI</Link>
+                </h3>
+              </article>
+
+              {/* 02: Codex Engineering Kit */}
+              <article
+                className={styles.railCard}
+                data-cursor="VIEW"
+                data-testid="project-codex-engineering-kit"
+              >
+                <div className={styles.railMedia}>
+                  <div className={styles.railCanvasWrap}>
+                    <StudioLiveReel variant="codex" />
+                  </div>
+                  <a
+                    href="https://github.com/aydemir0/codex-engineering-kit"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={styles.cardHoverPill}
+                  >
+                    Explore Repo ↗
+                  </a>
+                </div>
+                <h3 className={styles.railCleanTitle}>
+                  <a
+                    href="https://github.com/aydemir0/codex-engineering-kit"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Codex Engineering Kit
+                  </a>
+                </h3>
+              </article>
+
+              {/* 03: Emir's Galaxy */}
+              <article
+                className={styles.railCard}
+                data-cursor="VIEW"
+                data-testid="project-emirs-galaxy"
+              >
+                <div className={styles.railMedia}>
+                  <div className={styles.railCanvasWrap}>
+                    <StudioLiveReel variant="galaxy" />
+                  </div>
+                  <Link href="/projects/emirs-galaxy" className={styles.cardHoverPill}>
+                    View Case Study
+                  </Link>
+                </div>
+                <h3 className={styles.railCleanTitle}>
+                  <Link href="/projects/emirs-galaxy">Emir’s Galaxy</Link>
+                </h3>
+                <span className="sr-only">Experimental</span>
+                <span className="sr-only">React Three Fiber</span>
+              </article>
+
+              {/* 04: Master of the Sands */}
+              <article className={styles.railCard} data-cursor="VIEW">
+                <div className={styles.railMedia}>
+                  <div className={styles.railCanvasWrap}>
+                    <StudioLiveReel variant="sands" />
+                  </div>
+                  <a
+                    href="https://kumlarin-hakimi-frontend.vercel.app"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={styles.cardHoverPill}
+                  >
+                    Live Demo ↗
+                  </a>
+                </div>
+                <h3 className={styles.railCleanTitle}>
+                  <a
+                    href="https://kumlarin-hakimi-frontend.vercel.app"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Master of the Sands
+                  </a>
+                </h3>
+              </article>
+
+              {/* 05: Campus Social */}
+              <article className={styles.railCard} data-cursor="DRAG">
+                <div className={styles.railMedia}>
+                  <div className={styles.railCanvasWrap}>
+                    <StudioLiveReel variant="campus" />
+                  </div>
+                </div>
+                <h3 className={styles.railCleanTitle}>Campus Social</h3>
+              </article>
+            </div>
+          </div>
+
+          <div
+            onClick={scrubWork}
+            className={styles.scrubTrack}
+            aria-hidden="true"
+          >
+            <div
+              className={styles.scrubFill}
+              style={{ width: `${Math.round(workProgress * 100)}%` }}
             />
           </div>
 
-          <div className={styles.heroInner}>
-            <div className={styles.heroIdentity}>
-              <p className={styles.eyebrow}>AI / FULL-STACK / INTERACTIVE SYSTEMS</p>
-              <h1 className={styles.heroName}>
-                <span>MUHAMMED</span>{" "}<span>EMIR</span>{" "}<span>AYDIN</span>
-                <span className="sr-only">Muhammed Emir Aydin</span>
-              </h1>
-              <p className={styles.heroStatement}>
-                I design, build, and ship systems that work beyond the demo.
-              </p>
-              <p className={styles.heroSecondary}>
-                AI, full-stack products, mobile software, and interactive systems.
-              </p>
-
-              <div className={styles.heroActions}>
-                <ActionLink href="#work" primary>VIEW WORK</ActionLink>
-                <ActionLink href={profile.socials.github}>GITHUB</ActionLink>
-                <ActionLink href={profile.socials.cv}>RESUME</ActionLink>
-                <ActionLink href="#contact">CONTACT</ActionLink>
-              </div>
-            </div>
-
-            <p className={styles.heroIndex}>
-              4TH YEAR COMPUTER ENGINEERING · KÜTAHYA / TÜRKİYE · OPEN TO INTERNATIONAL OPPORTUNITIES
-            </p>
-          </div>
-        </section>
-
-        <section id="identity-map" className={`${styles.section} ${styles.identitySection}`}>
-          <div className={styles.sectionInner}>
-            <div className={styles.identityHeading}>
-              <p className={styles.eyebrow}>00 / MEA IDENTITY MAP</p>
-              <h2>SIX SIGNALS.<br />ONE SYSTEM.</h2>
-              <p>A proof-backed map of the systems, products, and people-centered work that shape how I build.</p>
-            </div>
-
-            <div className={styles.identityMap} aria-label="MEA engineering identity map">
-              <svg className={styles.identityLines} viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-                <path className={`${styles.identityLine} ${styles.identityLineAi}`} d="M50 11 C50 20 48 32 50 42" />
-                <path className={`${styles.identityLine} ${styles.identityLineDelivery}`} d="M84 25 C76 28 66 34 58 43" />
-                <path className={`${styles.identityLine} ${styles.identityLineMobile}`} d="M84 75 C76 72 66 66 58 57" />
-                <path className={`${styles.identityLine} ${styles.identityLineHardware}`} d="M50 89 C50 80 50 70 50 61" />
-                <path className={`${styles.identityLine} ${styles.identityLineCreative}`} d="M16 75 C24 72 34 66 42 57" />
-                <path className={`${styles.identityLine} ${styles.identityLineCommunity}`} d="M16 25 C24 28 34 34 42 43" />
-                <circle className={styles.identityPulse} r="0.8"><animateMotion dur="4.5s" repeatCount="indefinite" path="M50 11 C50 20 48 32 50 42" /></circle>
-                <circle className={styles.identityPulse} r="0.8"><animateMotion dur="5.2s" begin="-.7s" repeatCount="indefinite" path="M84 25 C76 28 66 34 58 43" /></circle>
-                <circle className={styles.identityPulse} r="0.8"><animateMotion dur="4.8s" begin="-1.4s" repeatCount="indefinite" path="M84 75 C76 72 66 66 58 57" /></circle>
-                <circle className={styles.identityPulse} r="0.8"><animateMotion dur="5.5s" begin="-2s" repeatCount="indefinite" path="M50 89 C50 80 50 70 50 61" /></circle>
-                <circle className={styles.identityPulse} r="0.8"><animateMotion dur="5s" begin="-2.7s" repeatCount="indefinite" path="M16 75 C24 72 34 66 42 57" /></circle>
-                <circle className={styles.identityPulse} r="0.8"><animateMotion dur="4.9s" begin="-3.3s" repeatCount="indefinite" path="M16 25 C24 28 34 34 42 43" /></circle>
-              </svg>
-              <div className={styles.identityCenter}><span>MEA</span><small>MUHAMMED EMİR</small><small className={styles.identityCenterSub}>ENGINEERING IDENTITY</small></div>
-              {identityNodes.map((node) => (
-                <a className={`${styles.identityNode} ${styles[`identityNode${node.key[0].toUpperCase()}${node.key.slice(1)}`]}`} href={node.href} key={node.key}>
-                  <span className={styles.identityNodeIndex}>{node.key === "ai" ? "01" : node.key === "delivery" ? "02" : node.key === "mobile" ? "03" : node.key === "hardware" ? "04" : node.key === "creative" ? "05" : "06"}</span>
-                  <strong>{node.label}</strong>
-                  <small>{node.proof}</small>
-                  <span className={styles.identityProof}>PROOF → {node.proof}</span>
-                  <em>{node.description}</em>
-                </a>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section id="hit-ai" className={`${styles.section} ${styles.hitSection}`}>
-          <div className={styles.sectionInner}>
-            <div className={styles.sectionHeading}>
-              <p className={styles.eyebrow}>01 / FLAGSHIP PROJECT</p>
-              <h2>APPLIED AI<br />ENGINEERING</h2>
-              <p>
-                Engineering Evidence over claims: a resilient AI career product built around typed outputs, observable failures, and useful decisions.
-              </p>
-            </div>
-
-            <article className={styles.hitShowcase} data-testid="project-hit-ai">
-              <div className={styles.hitCopy}>
-                <div className={styles.statusLine}><span>HIT.AI</span><span>Active Development</span></div>
-                <h3>Career intelligence that explains its work.</h3>
-                <p>
-                  Streaming analysis, tool-driven workflows, validation, failure handling, and evidence-based Apply / Maybe / Skip decisions.
-                </p>
-                <ul className={styles.capabilityList}>
-                  {hitCapabilities.map((capability) => <li key={capability}>{capability}</li>)}
-                </ul>
-                <div className={styles.inlineActions}>
-                  <ActionLink href="/projects/hit-ai" primary>HIT.AI CASE STUDY</ActionLink>
-                  <ActionLink href="https://github.com/aydemir0/Hit-the-Target---Hit.AI">GITHUB</ActionLink>
-                </div>
+          {/* Systems & Desktop Project Archive (Kept Strictly Inside Projects #work) */}
+          <div className={styles.sectionPad}>
+            <div className={styles.projectArchiveStrip}>
+              <div className={styles.archiveHeaderCol}>
+                <span className={styles.archiveLabel}>ENGINEERING ARCHIVE</span>
+                <p>Additional hardware &amp; desktop software builds</p>
               </div>
 
-              <div className={styles.hitVisual}>
-                <div className={styles.browserBar} aria-hidden="true">
-                  <span /><span /><span /><p>hit-ai.vercel.app / prioritize</p>
-                </div>
-                <iframe
-                  className={styles.productFrame}
-                  src="https://hit-ai.vercel.app/prioritize"
-                  title="Live preview of the Hit.AI prioritizer"
-                  loading="lazy"
-                  tabIndex={-1}
-                />
-                <div className={styles.frameScrim} aria-hidden="true" />
-                <p className={styles.liveLabel}>LIVE PRODUCT SURFACE</p>
-              </div>
-
-              <div className={styles.architecture} aria-label="Hit.AI architecture">
-                {["USER INPUT", "SERVER ACTION", "AI SDK + GROQ", "TYPED TOOLS", "VALIDATION", "GENERATIVE UI"].map((node, index) => (
-                  <div className={styles.architectureNode} key={node}>
-                    <span>{String(index + 1).padStart(2, "0")}</span><strong>{node}</strong>
+              <div className={styles.archiveCardsTwoCol}>
+                <article className={styles.archiveProjectItem}>
+                  <div className={styles.archiveItemTop}>
+                    <h3>Kinetic Energy Conversion System</h3>
+                    <span>Arduino · C++ · IoT</span>
                   </div>
+                  <p>
+                    Energy harvesting hardware prototype combining kinetic sensor integration, power conditioning, and embedded microcontroller logic.
+                  </p>
+                </article>
+
+                <article className={styles.archiveProjectItem}>
+                  <div className={styles.archiveItemTop}>
+                    <h3>University Club Management</h3>
+                    <span>C# · .NET · MS SQL Server</span>
+                  </div>
+                  <p>
+                    Relational database and desktop administration platform built for university club memberships and event scheduling.
+                  </p>
+                </article>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* =========================================================
+            02 / 40px-ROUNDED ARCHITECTURAL MONOLITH — LIVING REELS
+            ========================================================= */}
+        <div className={styles.monolithOverlapWrap}>
+          <section
+            id="skills-map"
+            data-nav-surface="adaptive"
+            className={styles.blackRoundedBlocks}
+          >
+            <div id="skills" className={styles.sectionPad}>
+              <p className={styles.monolithEyebrow}>02 / Capabilities &amp; Flagship Proof</p>
+              <h2 className={styles.displayH2}>
+                <CycleText text="Built for high-stakes, complex industries" animate={false} />
+                <span className="sr-only">Built for high-stakes, complex industries</span>
+              </h2>
+
+              {/* Row 01: Hit.AI Flagship */}
+              <article
+                id="hit-ai"
+                className={styles.industryRow}
+                data-testid="project-hit-ai"
+              >
+                <div className={styles.industryLeft}>
+                  <span className={styles.tinyIndexBox}>01</span>
+                  <div>
+                    <div className={styles.rowStatusMeta}>
+                      <span>APPLIED AI PRODUCT</span>
+                      <span>Active Development</span>
+                    </div>
+                    <h3>Hit.AI &amp; Applied AI Systems</h3>
+                    <p>
+                      Evidence-based career assistant combining Streaming AI Chat, Structured Analysis, Prioritizer Agent, Prompt-injection Defense, and Resilience &amp; Checkpointing.
+                    </p>
+                    <div className={styles.industryBtns}>
+                      <AnimusBtn href="/projects/hit-ai">Hit.AI Case Study</AnimusBtn>
+                      <AnimusBtn href="https://hit-ai.vercel.app/prioritize" bracketOnly>
+                        Live App
+                      </AnimusBtn>
+                      <AnimusBtn href="https://github.com/aydemir0/Hit-the-Target---Hit.AI">
+                        GitHub
+                      </AnimusBtn>
+                    </div>
+                  </div>
+                </div>
+
+                <div className={styles.industryMediaCard}>
+                  <StudioLiveReel variant="hit-ai" />
+                </div>
+              </article>
+
+              {/* Row 02: Full-Stack Web & Verification */}
+              <article className={styles.industryRow}>
+                <div className={styles.industryLeft}>
+                  <span className={styles.tinyIndexBox}>02</span>
+                  <div>
+                    <div className={styles.rowStatusMeta}>
+                      <span>FULL-STACK &amp; VERIFICATION</span>
+                      <span>Engineering Evidence</span>
+                    </div>
+                    <h3>Web, SaaS &amp; Release Rigor</h3>
+                    <p>
+                      Next.js, React, TypeScript, Node.js, .NET, Vitest, and Playwright—shipping end-to-end client architectures and open-source verification harnesses.
+                    </p>
+                    <div className={styles.proofInlineLinks}>
+                      <Link href="/projects/hit-ai">Hit.AI →</Link>
+                      <a
+                        href="https://github.com/aydemir0/codex-engineering-kit"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        Codex Kit ↗
+                      </a>
+                      <Link href="/dns">DNS Walkthrough →</Link>
+                    </div>
+                  </div>
+                </div>
+
+                <div className={styles.industryMediaCard}>
+                  <StudioLiveReel variant="web-rigor" />
+                </div>
+              </article>
+
+              {/* Row 03: Spatial 3D, Mobile & Hardware */}
+              <article className={styles.industryRow}>
+                <div className={styles.industryLeft}>
+                  <span className={styles.tinyIndexBox}>03</span>
+                  <div>
+                    <div className={styles.rowStatusMeta}>
+                      <span>INTERACTIVE &amp; EMBEDDED</span>
+                      <span>Cross-Domain</span>
+                    </div>
+                    <h3>Spatial 3D, Mobile &amp; Control</h3>
+                    <p>
+                      React Three Fiber, Three.js, custom GLSL shaders, Flutter mobile products, and Arduino / PLC industrial diagnostics.
+                    </p>
+                    <div className={styles.proofInlineLinks}>
+                      <Link href="/projects/emirs-galaxy">Emir’s Galaxy →</Link>
+                      <Link href="/3d">Interactive 3D Lab →</Link>
+                      <a href="#experience">SBA Mühendislik ↓</a>
+                    </div>
+                  </div>
+                </div>
+
+                <div className={styles.industryMediaCard}>
+                  <StudioLiveReel variant="spatial-control" />
+                </div>
+              </article>
+            </div>
+          </section>
+        </div>
+
+        {/* =========================================================
+            03 / STICKY SCROLL-DRIVEN 300vh IRIDESCENT GLASS ORB
+            ========================================================= */}
+        <ScrollFlameStage
+          navSurface="adaptive"
+          actions={
+            <>
+              <AnimusBtn onClick={() => setContactOpen(true)}>Start a Project</AnimusBtn>
+              <AnimusBtn href="/recruiter" bracketOnly>
+                Recruiter Brief
+              </AnimusBtn>
+            </>
+          }
+        />
+
+        {/* =========================================================
+            04 / ABOUT + 0px-GAP BAUHAUS GEOMETRIC COLLAGE
+            ========================================================= */}
+        <section id="about" data-nav-surface="adaptive" className={styles.homeAbout}>
+          <div className={styles.sectionPad}>
+            <p className={styles.microUpper}>04 / About &amp; Philosophy</p>
+            <h2 className={styles.displayH2}>
+              <CycleText text="It takes curiosity to move systems" animate={false} />
+              <span className="sr-only">It takes curiosity to move systems</span>
+            </h2>
+
+            <div className={styles.aboutSplitCopy}>
+              <div>
+                <AnimusBtn href={profile.socials.cv}>Resume</AnimusBtn>
+              </div>
+              <p className={styles.aboutRightParagraph}>
+                4th-year Computer Engineering student at Kütahya Dumlupınar University and founder of Nef Ajans. I own the full software lifecycle—from system architecture and typed AI workflows to mobile apps, WebGL stages, and production deployment.
+              </p>
+            </div>
+          </div>
+
+          <div className={styles.bauhausZeroGrid}>
+            <div className={styles.bauhausCellArch}>
+              <div className={styles.coralHalfArch} aria-hidden="true" />
+              <div className={styles.bauhausCornerWhisper}>
+                Systems engineered to explain their decisions in production.
+              </div>
+            </div>
+
+            <div className={styles.bauhausCellPortrait}>
+              <Image
+                src="/emir-portrait-2026.jpg"
+                alt="Muhammed Emir Aydın black and white studio portrait"
+                fill
+                sizes="(max-width: 768px) 100vw, 50vw"
+              />
+            </div>
+
+            <div className={styles.bauhausCellCobalt}>
+              <span>01 / ACADEMIC FOUNDATION</span>
+              <strong>B.Sc. Computer Engineering · 4th Year</strong>
+              <small>Kütahya Dumlupınar University (2023–2027)</small>
+            </div>
+
+            <div className={styles.bauhausCellStone}>
+              <span aria-hidden="true" className={styles.yellowOrbMark} />
+              <div className={styles.stoneBottomMeta}>
+                <span>02 / INDEPENDENT STUDIO</span>
+                <strong>Founder · Nef Ajans</strong>
+                <small>Client architecture, full-stack web &amp; delivery</small>
+              </div>
+            </div>
+          </div>
+
+          <div id="beyond" className={styles.communityBand}>
+            <div className={styles.sectionPad}>
+              <p className={styles.microUpper}>Community &amp; Leadership</p>
+              <div className={styles.communityFourCols}>
+                {community.map((item) => (
+                  <article key={item.organization} className={styles.commHairlineItem}>
+                    <h3>{item.organization}</h3>
+                    <span className={styles.commRoleLabel}>{item.role}</span>
+                    <p>{item.description}</p>
+                  </article>
                 ))}
               </div>
-            </article>
+            </div>
           </div>
         </section>
 
-        <section id="work" className={`${styles.section} ${styles.workSection}`}>
-          <div className={styles.sectionInner}>
-            <div className={styles.sectionHeading}>
-              <p className={styles.eyebrow}>02 / SELECTED WORK</p>
-              <h2>ONE ENGINEER.<br />DIFFERENT WORLDS.</h2>
-              <p>Projects only. Each one keeps the visual language of the product it was built to become.</p>
+        {/* =========================================================
+            05 / EXPERIENCE & INTERNSHIPS — STRICTLY PROFESSIONAL ROLES
+            ========================================================= */}
+        <section
+          id="experience"
+          data-nav-surface="adaptive"
+          className={styles.partnershipsSection}
+        >
+          <div className={styles.sectionPad}>
+            <div className={styles.expHeaderSplit}>
+              <div>
+                <p className={styles.microUpper}>05 / Experience &amp; Internships</p>
+                <h2 className={styles.partnershipsHeading}>
+                  Venture &amp; Engineering Internships
+                </h2>
+              </div>
+              <p className={styles.expHeaderSub}>
+                Real-world engineering internships, industrial fieldwork, applied AI programs, and independent client delivery—cleanly separated from standalone project builds.
+              </p>
             </div>
 
-            <article className={styles.codexProject} data-testid="project-codex-engineering-kit">
-              <div className={styles.codexCopy}>
-                <div className={styles.codexStatus}><span>OPEN SOURCE / AI ENGINEERING TOOLING</span><strong>v0.1 PREVIEW</strong></div>
-                <h3>CODEX<br />ENGINEERING KIT</h3>
-                <p>A public toolkit for inspectable planning, architecture, verification, evals, and release readiness.</p>
-                <div className={styles.codexMeta}><span>WINDOWS / POWERSHELL-FIRST</span><span>INDEPENDENT COMMUNITY PROJECT</span></div>
-                <div className={styles.inlineActions}>
-                  <ActionLink href="https://github.com/aydemir0/codex-engineering-kit" primary>GITHUB REPOSITORY</ActionLink>
-                </div>
-                <p className={styles.codexDisclaimer}>INDEPENDENT · NOT AN OFFICIAL OPENAI PROJECT</p>
-              </div>
+            <div className={styles.experienceTwoByTwo}>
+              {experience.map((exp, idx) => (
+                <article key={exp.company} className={styles.partnerCard}>
+                  <div className={styles.expCardTopBar}>
+                    <div>
+                      <span className={styles.expKindBadge}>
+                        0{idx + 1} · {exp.kind}
+                      </span>
+                      <h3 className={styles.expCompanyTitle}>{exp.company}</h3>
+                      <span className={styles.partnerRole}>
+                        {exp.role} · {exp.date}
+                        {exp.location ? ` · ${exp.location}` : ""}
+                      </span>
+                    </div>
+                    <div className={styles.partnerEmblemRow}>
+                      <PartnerEmblem index={idx} />
+                    </div>
+                  </div>
 
-              <div className={styles.codexVisual} aria-label="Codex Engineering Kit workflow architecture">
-                <div className={styles.codexTerminalBar}><span /><span /><span /><p>codex-engineering-kit / workflow</p></div>
-                <div className={styles.codexFlow}>
-                  <div><span>01</span><strong>ENGINEERING TASK</strong></div><i>→</i>
-                  <div><span>02</span><strong>ORCHESTRATOR</strong></div><i>→</i>
-                  <div><span>03</span><strong>FOCUSED ROLE</strong></div><i>→</i>
-                  <div><span>04</span><strong>IMPLEMENTATION</strong></div><i>→</i>
-                  <div><span>05</span><strong>VERIFICATION LOOP</strong><small>READY / NOT READY / PARTIAL</small></div>
-                </div>
-                <div className={styles.codexGate}><span>READINESS GATE</span><strong>EXECUTABLE EVIDENCE BEFORE RELEASE</strong></div>
-                <div className={styles.codexLearning}><span>SECONDARY PATH</span><strong>IMPLEMENTATION → LEARNING CANDIDATE → HUMAN REVIEW → TRUSTED GUIDANCE</strong></div>
-                <div className={styles.codexProofGrid}>
-                  {["ORCHESTRATOR", "CONTINUOUS LEARNING", "EVAL HARNESS", "VERIFICATION LOOP", "SOFTWARE ARCHITECTURE", "CONCURRENCY / PERFORMANCE"].map((skill, index) => <span key={skill}><b>{String(index + 1).padStart(2, "0")}</b>{skill}</span>)}
-                </div>
-              </div>
-            </article>
+                  <div className={styles.partnerCardBody}>
+                    <ul className={styles.expBulletList}>
+                      {exp.points.map((pt) => (
+                        <li key={pt}>{pt}</li>
+                      ))}
+                    </ul>
+                    {exp.note && (
+                      <small className={styles.partnerVerified}>{exp.note}</small>
+                    )}
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
 
-            <article className={`${styles.project} ${styles.sandsProject}`}>
-              <div className={styles.gameVisual}>
-                <iframe
-                  className={styles.productFrame}
-                  src="https://kumlarin-hakimi-frontend.vercel.app"
-                  title="Live preview of Master of the Sands"
-                  loading="lazy"
-                  tabIndex={-1}
-                />
-                <div className={styles.gameVeil} aria-hidden="true" />
-                <p className={styles.liveLabel}>LIVE GAME OPENING</p>
-              </div>
-              <div className={styles.projectCopy}>
-                <p className={styles.projectNumber}>02.2 / CINEMATIC GAME SYSTEM</p>
-                <h3>MASTER OF<br />THE SANDS</h3>
-                <p>
-                  A cinematic desert decision game with branching consequences and an authored soundscape.
+        {/* =========================================================
+            06 / ANIMUS "SAY HELLO!" ARCHITECTURAL FINALE
+            ========================================================= */}
+        <section
+          id="contact"
+          data-nav-surface="adaptive"
+          className={styles.animusFooter}
+        >
+          <div className={styles.sectionPad}>
+            <div className={styles.footerTopBar}>
+              <div className={styles.footerBrandBlock}>
+                <CursiveBrandMark className="h-10 w-auto text-current" />
+                <p className={styles.footerAvailability}>
+                  Open to software engineering internships, junior engineering roles, and international opportunities.
                 </p>
-                <div className={styles.stackLine}>UNITY / C# / ELEVENLABS</div>
-                <div className={styles.inlineActions}>
-                  <ActionLink href="https://kumlarin-hakimi-frontend.vercel.app" primary>LIVE DEMO</ActionLink>
-                  <span className={styles.privateBadge}>PRIVATE REPOSITORY</span>
-                </div>
-              </div>
-            </article>
-
-            <article className={`${styles.project} ${styles.campusProject}`}>
-              <div className={styles.projectCopy}>
-                <p className={styles.projectNumber}>02.3 / MOBILE PRODUCT</p>
-                <h3>CAMPUS SOCIAL<br />&amp; YOUTH NETWORK</h3>
-                <p>A campus social app for events, community feeds, and student connection.</p>
-                <div className={styles.stackLine}>FLUTTER / FIREBASE</div>
-                <span className={styles.privateBadge}>PRIVATE REPOSITORY</span>
               </div>
 
-              <div className={styles.phoneStage} aria-label="Campus Social mobile product presentation">
-                <div className={`${styles.phone} ${styles.phoneBack}`}>
-                  <div className={styles.phoneTop}>09:41</div>
-                  <p className={styles.phoneKicker}>CAMPUS / EVENTS</p>
-                  <strong>Meet your campus.</strong>
-                  <div className={styles.phoneEvent}><span>THIS WEEK</span><b>Design &amp; Tech Meetup</b></div>
-                  <div className={styles.phoneEvent}><span>COMMUNITY</span><b>Student Network</b></div>
-                </div>
-                <div className={`${styles.phone} ${styles.phoneFront}`}>
-                  <div className={styles.phoneTop}>09:41</div>
-                  <p className={styles.phoneKicker}>GENÇ AĞ</p>
-                  <strong>What is happening?</strong>
-                  <div className={styles.socialPost}><span /><p>Campus life, organized around the people living it.</p></div>
-                  <div className={styles.socialPost}><span /><p>Discover events and join the conversation.</p></div>
-                </div>
-              </div>
-            </article>
-
-            <article className={`${styles.project} ${styles.adaProject}`}>
-              <div className={styles.adaField} aria-hidden="true">
-                <span>STRATEGY</span><span>DESIGN</span><span>BUILD</span><span>DELIVER</span>
-              </div>
-              <div className={styles.projectCopy}>
-                <p className={styles.projectNumber}>02.4 / REAL CLIENT DELIVERY</p>
-                <h3>ADA TARIM</h3>
-                <p>
-                  A production website delivered through Nef Ajans, covering architecture, implementation, SEO, and deployment.
+              <div className={styles.footerMagicCtaBlock}>
+                <p className={styles.magicCopy}>
+                  Tell me about your team or project.
+                  <br />
+                  Let’s make some magic.
                 </p>
-                <div className={styles.deliveryStamp}><span>DELIVERED VIA</span><strong>NEF AJANS</strong></div>
-                <ActionLink href="https://adatarim.com" primary>LIVE WEBSITE</ActionLink>
-              </div>
-            </article>
-
-            <article className={`${styles.project} ${styles.galaxyProject}`} data-testid="project-emirs-galaxy">
-              <div
-                className={styles.galaxyBackdrop}
-                style={{ backgroundImage: "url(https://emirin-galaksisi.vercel.app/textures/uzay_arkaplan.jpg)" }}
-                aria-hidden="true"
-              />
-              <div className={styles.orbitSystem} aria-hidden="true">
-                <span className={styles.orbitOne} /><span className={styles.orbitTwo} />
-                <span className={styles.planetOne} /><span className={styles.planetTwo} /><span className={styles.sun} />
-              </div>
-              <div className={styles.projectCopy}>
-                <p className={styles.projectNumber}>02.5 / SPATIAL WEB EXPERIENCE</p>
-                <h3>EMIR’S<br />GALAXY</h3>
-                <p>An interactive 3D portfolio with spatial navigation, capability detection, and WebGL fallbacks.</p>
-                <div className={styles.stackLine}>REACT THREE FIBER / THREE.JS / WEBGL</div>
-                <span className={styles.experimentalBadge}>Experimental</span>
-                <div className={styles.inlineActions}>
-                  <ActionLink href="/projects/emirs-galaxy" primary>VIEW CASE STUDY</ActionLink>
-                  <ActionLink href="https://github.com/aydemir0/emirin-galaksisi">GITHUB</ActionLink>
-                  <ActionLink href="https://emirin-galaksisi.vercel.app">LIVE DEMO</ActionLink>
+                <div className={styles.footerCtaCluster}>
+                  <AnimusBtn onClick={() => setContactOpen(true)}>Get In Touch</AnimusBtn>
+                  <CopyEmailButton email={profile.socials.email} />
+                  <AnimusBtn href={profile.socials.calendar} bracketOnly>
+                    Schedule a Call
+                  </AnimusBtn>
                 </div>
               </div>
-            </article>
-
-            <div className={styles.additionalHeading}>
-              <p className={styles.eyebrow}>ADDITIONAL ENGINEERING WORK</p><span>03 — 04</span>
             </div>
 
-            <div className={styles.additionalGrid}>
-              <article className={styles.blueprintProject}>
-                <div className={styles.blueprintVisual} aria-hidden="true">
-                  <span className={styles.blueprintRing} /><span className={styles.blueprintCore}>KINETIC</span>
-                  <span className={styles.blueprintLine} /><span className={styles.blueprintNode}>ENERGY → SIGNAL → CONTROL</span>
+            <div className={styles.footerDirectoryRow}>
+              <div className={styles.footerLinkCols}>
+                <div>
+                  <a href="#hero">Home</a>
+                  <a href="#work">Selected Projects</a>
+                  <a href="#skills-map">Capabilities</a>
+                  <a href="#about">Biography</a>
                 </div>
                 <div>
-                  <p className={styles.projectNumber}>03 / HARDWARE SYSTEM</p>
-                  <h3>Kinetic Energy Conversion System</h3>
-                  <p>Sensor integration, power management, and embedded control.</p>
-                  <div className={styles.stackLine}>ARDUINO / C++ / IOT</div>
+                  <Link href="/projects/hit-ai">Hit.AI Study</Link>
+                  <Link href="/projects/emirs-galaxy">Galaxy Study</Link>
+                  <Link href="/recruiter">Recruiter Brief</Link>
+                  <Link href="/3d">3D Lab</Link>
                 </div>
-              </article>
-
-              <article className={styles.archiveProject}>
-                <p className={styles.projectNumber}>04 / ENGINEERING ARCHIVE</p>
-                <span className={styles.archiveMark}>UCM / 01</span>
-                <h3>University Club Management System</h3>
-                <p>Member tracking, event scheduling, and a relational database layer for campus administration.</p>
-                <div className={styles.stackLine}>C# / .NET / SQL SERVER</div>
-              </article>
-            </div>
-          </div>
-        </section>
-
-        <section id="experience" className={`${styles.section} ${styles.journeySection}`}>
-          <div className={styles.sectionInner}>
-            <div className={styles.sectionHeading}>
-              <p className={styles.eyebrow}>03 / PROFESSIONAL EXPERIENCE</p>
-              <h2>THE JOURNEY</h2>
-              <p>Where I worked, what I owned, and the proof that travelled with me.</p>
-            </div>
-
-            <div className={styles.journey}>
-              <svg className={styles.journeyPath} viewBox="0 0 1000 1800" preserveAspectRatio="none" aria-hidden="true">
-                <path d="M500 0 C180 180 180 360 500 530 S820 880 500 1060 S180 1400 500 1580 L500 1800" />
-                <path className={styles.journeyPulse} d="M500 0 C180 180 180 360 500 530 S820 880 500 1060 S180 1400 500 1580 L500 1800" />
-              </svg>
-
-              {experience.map((item, index) => (
-                <article className={`${styles.milestone} ${index % 2 === 0 ? styles.milestoneLeft : styles.milestoneRight}`} key={item.company}>
-                  <span className={styles.milestoneNode} aria-hidden="true" />
-                  <p className={styles.milestoneIndex}>{String(index + 1).padStart(2, "0")}</p>
-                  <h3>{item.company}</h3>
-                  <p className={styles.milestoneRole}>{item.role} · {item.date}</p>
-                  <p className={styles.milestoneLabel}>WHAT I DID</p>
-                  <p>{item.points.join(" · ")}</p>
-                  {item.company === "Nef Ajans" && <a className={styles.proofLink} href="#work">PROOF → ADA TARIM</a>}
-                  {item.company === "FlyRank" && (
-                    <p className={styles.verifiedNote}>Completed capstone project — AI Fluency certification awarded</p>
-                  )}
-                </article>
-              ))}
-
-              <div className={styles.futureNode}>
-                <span>?</span><p>NEXT NODE</p><h3>NEW ADVENTURE WANTED</h3>
-                <a href="#contact">THE JOURNEY CONTINUES ↓</a>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section id="skills-map" className={`${styles.section} ${styles.arsenalSection}`}>
-          <div id="skills" className={styles.sectionInner}>
-            <div className={styles.sectionHeading}>
-              <p className={styles.eyebrow}>04 / CAPABILITY × PROOF</p>
-              <h2>TECHNICAL<br />ARSENAL</h2>
-              <p>Tools matter when they connect to shipped work. Follow each lane to the project where the capability became real.</p>
-            </div>
-
-            <div className={styles.arsenal}>
-              {arsenal.map((group, index) => (
-                <article className={styles.arsenalLane} data-tone={group.tone} key={group.label}>
-                  <span className={styles.arsenalIndex}>{String(index + 1).padStart(2, "0")}</span>
-                  <h3>{group.label}</h3>
-                  <div className={styles.skillsFlow}>{group.skills.map((skill) => <span key={skill}>{skill}</span>)}</div>
-                  <p className={styles.arsenalProof}>PROOF → {group.proof}</p>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section id="beyond" className={`${styles.section} ${styles.communitySection}`}>
-          <div className={styles.sectionInner}>
-            <div className={styles.sectionHeading}>
-              <p className={styles.eyebrow}>05 / COMMUNITY &amp; LEADERSHIP</p>
-              <h2>BEYOND<br />THE CODE</h2>
-              <p>Leadership through communication, organization, and shared momentum.</p>
-            </div>
-
-            <div className={styles.communityStrip} aria-label="Community organizations">
-              {community.map((item) => (
-                <div className={styles.communityMark} key={item.organization}>
-                  <span aria-hidden="true">{communityMarks[item.organization]}</span>
-                  <p>{item.organization}</p>
-                </div>
-              ))}
-            </div>
-
-            <div className={styles.communityWords} aria-hidden="true">
-              <span>COMMUNICATE</span><span>ORGANIZE</span><span>BUILD</span><span>ENGAGE</span>
-            </div>
-
-            <div className={styles.communityRail}>
-              {community.map((item, index) => (
-                <article key={item.organization}>
-                  <span>{String(index + 1).padStart(2, "0")}</span>
-                  <div className={styles.communityIdentity}><h3>{item.organization}</h3><p>{item.role}</p></div>
-                  <p className={styles.communityImpact}>{item.description}</p><small>PAST ROLE / IMPACT</small>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section id="about" className={`${styles.section} ${styles.aboutSection}`}>
-          <div className={styles.sectionInner}>
-            <div className={styles.aboutGrid}>
-              <div className={styles.aboutLead}>
-                <p className={styles.eyebrow}>06 / ABOUT</p><h2>BUILT TO<br />CROSS<br />BOUNDARIES.</h2>
-                <p className={styles.aboutSideNote}>COMPUTER ENGINEERING · KÜTAHYA / TÜRKİYE</p>
-              </div>
-              <figure className={styles.aboutPortrait}>
-                <Image
-                  src="/emir-portrait-2026.jpg"
-                  alt="Muhammed Emir Aydın"
-                  fill
-                  sizes="(max-width: 800px) 78vw, 28vw"
-                />
-                <figcaption><span>04 / PROFILE</span><strong>ENGINEERING ACROSS BOUNDARIES</strong></figcaption>
-              </figure>
-              <div className={styles.aboutCopy}>
-                <p>4th-year Computer Engineering student at Kütahya Dumlupınar University and founder of Nef Ajans.</p>
-                <p>
-                  I move between AI product engineering, full-stack web, Flutter mobile, interactive 3D, and hardware systems—turning creative ideas into reliable, shipped work with international ambition.
-                </p>
-                <div className={styles.aboutMeta}>
-                  <span>AI + FULL STACK</span><span>MOBILE + SYSTEMS</span><span>CREATIVE ENGINEERING</span>
-                </div>
-                <div className={styles.aboutFacts}>
-                  <p><span>YEAR</span><strong>04</strong></p>
-                  <p><span>FOCUS</span><strong>END-TO-END</strong></p>
-                  <p><span>FOUNDER</span><strong>NEF AJANS</strong></p>
+                <div>
+                  <Link href="/dns">DNS Guide</Link>
+                  <Link href="/motion-button">Motion Study</Link>
+                  <a href={profile.socials.cv} target="_blank" rel="noopener noreferrer">
+                    Resume
+                  </a>
                 </div>
               </div>
-            </div>
-          </div>
-        </section>
 
-        <section id="contact" className={`${styles.section} ${styles.contactSection}`}>
-          <div className={styles.sectionInner}>
-            <div className={styles.contactGrid}>
-              <div className={styles.contactLead}>
-                <p className={styles.eyebrow}>07 / CONTACT</p><h2>LET’S BUILD<br />WHAT’S NEXT.</h2>
-                <p>Open to software engineering internships, junior engineering roles, and international opportunities.</p>
-                <a className={styles.emailLink} href={`mailto:${profile.socials.email}`}>{profile.socials.email}</a>
-                <div className={styles.contactActions}>
-                  <ActionLink href={`mailto:${profile.socials.email}`} primary>EMAIL ME</ActionLink>
-                  <CopyEmailButton email={profile.socials.email} />
-                  <ActionLink href={profile.socials.github}>GITHUB</ActionLink>
-                  <ActionLink href={profile.socials.linkedin}>LINKEDIN</ActionLink>
-                  <ActionLink href={profile.socials.cv}>RESUME</ActionLink>
-                  <ActionLink href={profile.socials.calendar}>SCHEDULE A CALL</ActionLink>
-                </div>
+              <div className={styles.whitePixelOrnaments} aria-hidden="true">
+                <span />
+                <span />
+                <span />
               </div>
-              <div className={styles.contactForm}><p className={styles.formLabel}>OR SEND A NOTE</p><ContactForm /></div>
             </div>
+
+            <div className={styles.sayHelloBar}>
+              <h2 className={styles.sayHelloMassive}>
+                <span>S</span>
+                <em className={styles.loraGlyph}>a</em>
+                <span>y Hello!</span>
+              </h2>
+
+              <a href="#hero" aria-label="Back to top" className={styles.backTopSquare}>
+                ↑
+              </a>
+            </div>
+
+            <nav aria-label="Footer navigation" className={styles.footerSocialBar}>
+              <a href={profile.socials.github} target="_blank" rel="noopener noreferrer">
+                GitHub
+              </a>
+              <a href={`mailto:${profile.socials.email}`}>Email</a>
+              <a href={profile.socials.linkedin} target="_blank" rel="noopener noreferrer">
+                LinkedIn
+              </a>
+            </nav>
+
+            <footer className={styles.footerLegal}>
+              <span>© Muhammed Emir Aydın 2026</span>
+              <span>Kütahya, Türkiye</span>
+            </footer>
           </div>
         </section>
       </main>
 
-      <div className={styles.mobileActionStrip} data-testid="mobile-action-strip">
-        <a href={profile.socials.cv}>CV</a><a href={profile.socials.github}>GitHub</a><a href="#contact">Contact</a>
-      </div>
+      {reelOpen && <ShowreelModal onClose={() => setReelOpen(false)} />}
 
-      <footer className={styles.footer}>
-        <strong>Muhammed Emir Aydın</strong>
-        <nav aria-label="Footer navigation">
-          <a href={profile.socials.github}>GitHub</a><a href={profile.socials.linkedin}>LinkedIn</a>
-          <a href={profile.socials.cv}>Resume</a><a href={`mailto:${profile.socials.email}`}>Email</a>
-          <Link href="/3d">Interactive Lab / 3D</Link>
-        </nav>
-      </footer>
+      {contactOpen && (
+        <div
+          className={styles.contactModalOverlay}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setContactOpen(false);
+          }}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Get in touch with Muhammed Emir Aydın"
+            className={styles.contactModalPanel}
+          >
+            <div>
+              <div className={styles.contactModalHeader}>
+                <span>Studio Inquiry</span>
+                <button
+                  type="button"
+                  onClick={() => setContactOpen(false)}
+                  aria-label="Close contact dialog"
+                  className={styles.contactModalClose}
+                >
+                  ×
+                </button>
+              </div>
+              <h3 className={styles.contactModalTitle}>Let’s make some magic.</h3>
+              <ContactForm />
+            </div>
+
+            <p className="text-xs opacity-60">
+              Direct email: {profile.socials.email}
+            </p>
+          </div>
+        </div>
+      )}
+
+      <div className={styles.mobileActionStrip} data-testid="mobile-action-strip">
+        <a href={profile.socials.cv}>CV</a>
+        <a href={profile.socials.github} target="_blank" rel="noopener noreferrer">
+          GitHub
+        </a>
+        <a
+          href="#contact"
+          onClick={(e) => {
+            e.preventDefault();
+            setContactOpen(true);
+          }}
+          className={styles.yellowMobileCta}
+        >
+          Contact
+        </a>
+      </div>
     </div>
   );
 }

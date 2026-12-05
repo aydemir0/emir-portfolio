@@ -1,4 +1,4 @@
-// Projects — three-tier hierarchy for homepage selected work.
+// Projects — three-tier hierarchy for homepage selected work and recruiter overview.
 
 export interface ProjectLink {
   label: string;
@@ -30,6 +30,7 @@ export const projects: FeaturedProject[] = [
       "AI career assistant combining streaming chat, structured job-posting analysis, tool-driven workflows, and evidence-based application prioritization (Apply / Maybe / Skip). Built with server-side secrets, prompt-injection guardrails, deterministic fallback, and resilience patterns.",
     links: [
       { label: "Case Study", href: "/projects/hit-ai" },
+      { label: "Live Demo", href: "https://hit-ai.vercel.app/prioritize", external: true },
       { label: "GitHub", href: "https://github.com/aydemir0/Hit-the-Target---Hit.AI", external: true },
     ],
     level: 1,
@@ -38,13 +39,28 @@ export const projects: FeaturedProject[] = [
 
   // Level 2 — Strong Selected
   {
+    title: "Codex Engineering Kit",
+    subtitle: "Open-Source AI Engineering Toolkit",
+    status: "v0.1 Preview",
+    stack: ["PowerShell", "AI Workflows", "Eval Harness", "Verification"],
+    description:
+      "Public engineering toolkit for inspectable planning, architecture roles, executable verification loops, evals, and release readiness.",
+    links: [
+      { label: "GitHub", href: "https://github.com/aydemir0/codex-engineering-kit", external: true },
+    ],
+    level: 2,
+    categories: ["AI", "Tooling"],
+  },
+  {
     title: "Master of the Sands (Kumlarin Hakimi)",
     subtitle: "RPG Game Project",
     status: "Project",
     stack: ["Unity", "C#", "ElevenLabs API"],
     description:
       "RPG with cinematic sequences, dynamic animation transitions, and an interactive AI voice system using ElevenLabs. Designed and implemented game mechanics, combat, and narrative flows.",
-    links: [],
+    links: [
+      { label: "Live Demo", href: "https://kumlarin-hakimi-frontend.vercel.app", external: true },
+    ],
     level: 2,
     categories: ["Game", "AI"],
   },
@@ -60,17 +76,6 @@ export const projects: FeaturedProject[] = [
     categories: ["Mobile"],
   },
   {
-    title: "Ada Tarim",
-    subtitle: "Agricultural Web Platform",
-    status: "Delivered",
-    stack: ["Next.js", "TypeScript"],
-    description:
-      "Production website built and delivered through Nef Ajans. Full ownership from architecture through deployment and SEO foundation.",
-    links: [],
-    level: 2,
-    categories: ["Web"],
-  },
-  {
     slug: "emirs-galaxy",
     title: "Emir's Galaxy",
     subtitle: "Interactive 3D Portfolio Experiment",
@@ -80,6 +85,7 @@ export const projects: FeaturedProject[] = [
       "Separate experimental 3D portfolio project — procedural geometry, spatial navigation, WebGL capability detection, and reduced-motion fallback. A demonstration of creative frontend engineering.",
     links: [
       { label: "View Case Study", href: "/projects/emirs-galaxy" },
+      { label: "Live Demo", href: "https://emirin-galaksisi.vercel.app", external: true },
       { label: "GitHub", href: "https://github.com/aydemir0/emirin-galaksisi", external: true },
     ],
     level: 2,
@@ -119,7 +125,7 @@ export const evidenceIndex = [
   {
     domain: "Production Delivery",
     description: "End-to-end ownership, client delivery, deployment",
-    proof: { label: "Nef Ajans / Ada Tarim", href: "#experience" },
+    proof: { label: "Nef Ajans", href: "#experience" },
   },
   {
     domain: "Mobile",

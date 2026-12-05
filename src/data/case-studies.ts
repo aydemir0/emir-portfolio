@@ -115,7 +115,8 @@ export const caseStudies: CaseStudyData[] = [
       "Testing real integration paths reveals issues mocks miss"
     ],
     links: {
-      github: "https://github.com/aydemir0/Hit-the-Target---Hit.AI"
+      github: "https://github.com/aydemir0/Hit-the-Target---Hit.AI",
+      live: "https://hit-ai.vercel.app/prioritize"
     }
   },
   {
@@ -123,29 +124,34 @@ export const caseStudies: CaseStudyData[] = [
     title: "Emir's Galaxy",
     subtitle: "Interactive 3D Portfolio",
     status: "experimental",
-    overview: "Explore a more experimental, spatial way of presenting software projects.",
-    goal: "Explore a more experimental, spatial way of presenting software projects.",
+    overview: "An experimental 3D web portfolio built with Next.js, React Three Fiber, and Three.js—combining orbital spatial navigation, procedural geometry, and progressive WebGL fallbacks.",
+    goal: "Explore how spatial 3D storytelling can present software engineering work memorably while preserving device compatibility, bundle isolation, and reduced-motion accessibility.",
     features: [
       {
-        title: "3D Environment / Navigation",
-        description: "An interactive spatial layout utilizing Next.js and React Three Fiber."
+        title: "Spatial 3D Environment & Navigation",
+        description: "An interactive orbital layout built with Next.js and React Three Fiber where project nodes live inside a navigable 3D scene."
+      },
+      {
+        title: "Capability Detection & Reduced-Motion Fallback",
+        description: "Detects WebGL support, low-power hardware constraints, and `prefers-reduced-motion` preferences to degrade gracefully to a clean static experience."
       }
     ],
     engineeringChallenges: [
       {
-        title: "Performance & Usability",
-        issue: "Balancing rich 3D interaction with usability and loading performance.",
-        fix: "Optimized WebGL rendering and minimized unnecessary geometry."
+        title: "Performance & Bundle Isolation",
+        issue: "Balancing rich 3D WebGL rendering with initial page-load speed and usability across varied client GPUs.",
+        fix: "Isolated Three.js chunks via asynchronous dynamic imports, minimized draw calls and geometry complexity, and added error boundaries around the WebGL canvas."
       }
     ],
     learnings: [
-      "Creative frontend experimentation",
-      "3D web development constraints",
-      "Interaction design in spatial contexts",
-      "Technical curiosity"
+      "Creative frontend experimentation with React Three Fiber and Three.js",
+      "WebGL capability detection and progressive enhancement constraints",
+      "Interaction design and camera ergonomics in spatial 3D contexts",
+      "Keeping heavy graphics bundles isolated from core document routes"
     ],
     links: {
-      github: "https://github.com/aydemir0/emirin-galaksisi"
+      github: "https://github.com/aydemir0/emirin-galaksisi",
+      live: "https://emirin-galaksisi.vercel.app"
     }
   }
 ];
