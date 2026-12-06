@@ -263,7 +263,7 @@ export default function Home() {
               >
                 <div className={styles.showreelBackdrop} aria-hidden="true" />
                 <Image
-                  src="/emir-portrait-2026.jpg"
+                  src="/emir-portrait-v2.jpg"
                   alt="Portrait of Muhammed Emir Aydın"
                   fill
                   priority
@@ -679,8 +679,8 @@ export default function Home() {
 
             <div className={styles.bauhausCellPortrait}>
               <Image
-                src="/emir-portrait-2026.jpg"
-                alt="Muhammed Emir Aydın black and white studio portrait"
+                src="/emir-portrait-v2.jpg"
+                alt="Muhammed Emir Aydın studio portrait"
                 fill
                 sizes="(max-width: 768px) 100vw, 50vw"
               />

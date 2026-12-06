@@ -286,17 +286,26 @@
 .showreelBackdrop {
   position: absolute;
   inset: 0;
-  background:
-    radial-gradient(circle at 50% 42%, rgba(232, 138, 168, 0.42), transparent 58%),
-    linear-gradient(125deg, #6e3d59 0%, #52395f 48%, #313b6e 100%);
+  background: #14171f;
+}
+
+.heroVideoWrap::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at 40% 45%,
+    transparent 52%,
+    rgba(8, 10, 15, 0.34) 100%
+  );
 }
 
 .heroPortraitImg {
   object-fit: cover;
-  object-position: center 12%;
-  mix-blend-mode: screen;
-  opacity: 0.92;
-  filter: grayscale(0.28) contrast(1.12) brightness(1.05);
+  object-position: 39% 46%;
+  filter: contrast(1.04) saturate(1.03);
   animation: kenBurnsBreath 14s ease-in-out infinite alternate;
 }
 
@@ -304,6 +313,7 @@
   position: absolute;
   inset: 0;
   z-index: 1;
+  opacity: 0.42;
   pointer-events: none;
   mix-blend-mode: screen;
 }
@@ -940,8 +950,8 @@
 
 .bauhausCellPortrait img {
   object-fit: cover;
-  object-position: center 14%;
-  filter: grayscale(1) contrast(1.12);
+  object-position: 39% 48%;
+  filter: grayscale(1) contrast(1.08);
 }
 
 .bauhausCellCobalt {

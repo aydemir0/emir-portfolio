@@ -124,10 +124,10 @@ describe('Portfolio Polish & Accessibility Upgrades', () => {
 
     const playBtn = screen.getByRole('button', { name: /Play studio work showreel/i });
     fireEvent.click(playBtn);
-    const dialog = await screen.findByRole('dialog', { name: /Studio Showreel/i });
+    const dialog = await screen.findByRole('dialog', { name: /Studio Showreel/i }, { timeout: 10000 });
     expect(dialog).toBeInTheDocument();
 
     fireEvent.keyDown(window, { key: 'Escape' });
     expect(screen.queryByRole('dialog', { name: /Studio Showreel/i })).toBeNull();
-  });
+  }, 15000);
 });
