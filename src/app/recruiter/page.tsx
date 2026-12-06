@@ -128,7 +128,7 @@ export default function RecruiterPage() {
           </div>
 
           <div className="hidden print:block text-sm text-gray-600 space-y-1 mt-4">
-            <p>Portfolio: https://emir-portfolio-two.vercel.app</p>
+            <p>Portfolio: https://muhammed-emir-aydin.is-a.dev</p>
             <p>Email: {profile.socials.email}</p>
             <p>GitHub: github.com/aydemir0</p>
             <p>LinkedIn: linkedin.com/in/muhammed-emir-aydın-305423200</p>

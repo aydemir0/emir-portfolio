@@ -1,1 +1,1 @@
-export const SITE_URL = 'https://emir-portfolio-two.vercel.app';
+export const SITE_URL = 'https://muhammed-emir-aydin.is-a.dev';
