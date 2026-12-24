@@ -398,7 +398,7 @@ export function Navbar({
                 </a>
               </div>
               <p className="pt-1.5 text-xs text-white/75 text-center">
-                © Muhammed Emir Aydın 2026 &nbsp;|&nbsp; Made in Türkiye
+                © Muhammed Emir Aydın 2026
               </p>
             </div>
           </nav>

@@ -308,9 +308,6 @@ export default function Home() {
             <div className={styles.rightTicks} aria-hidden="true">
               |||||||
             </div>
-            <div className={styles.madeInVertical} aria-hidden="true">
-              MADE IN TÜRKİYE
-            </div>
 
             <div className={styles.heroStageCenter}>
               <HeroKineticName
