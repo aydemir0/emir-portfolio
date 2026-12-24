@@ -24,7 +24,9 @@ export function WobbleLinesCanvas({ className = "" }: { className?: string }) {
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     let animId = 0;
-    let visible = true;
+    let visible = typeof IntersectionObserver === "undefined";
+    let tabVisible =
+      typeof document === "undefined" || document.visibilityState === "visible";
     let time = 0;
     let mouseX = -1000;
     let mouseY = -1000;
@@ -32,12 +34,13 @@ export function WobbleLinesCanvas({ className = "" }: { className?: string }) {
     let scrollVelocity = 0;
 
     const resize = () => {
-      const maxDpr = window.innerWidth < 768 ? 1.25 : 1.75;
+      const maxDpr = window.innerWidth <= 768 ? 1.5 : 1.75;
       const dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
       const rect = canvas.getBoundingClientRect();
       canvas.width = Math.max(1, Math.floor(rect.width * dpr));
       canvas.height = Math.max(1, Math.floor(rect.height * dpr));
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      drawFrame();
     };
 
     const drawFrame = () => {
@@ -106,34 +109,59 @@ export function WobbleLinesCanvas({ className = "" }: { className?: string }) {
       ctx.setLineDash([]);
     };
 
-    const loop = () => {
-      if (visible) {
-        drawFrame();
-        time += 0.016;
+    const stopLoop = () => {
+      if (animId !== 0) {
+        window.cancelAnimationFrame(animId);
+        animId = 0;
       }
-      if (!prefersReduced) {
-        animId = window.requestAnimationFrame(loop);
+    };
+
+    const loop = () => {
+      animId = 0;
+      if (!visible || !tabVisible || prefersReduced) return;
+      drawFrame();
+      time += 0.016;
+      animId = window.requestAnimationFrame(loop);
+    };
+
+    const syncLoop = () => {
+      if (visible && tabVisible && !prefersReduced) {
+        if (animId === 0) {
+          animId = window.requestAnimationFrame(loop);
+        }
+      } else {
+        stopLoop();
       }
     };
 
     const onPointerMove = (e: PointerEvent) => {
+      if (!visible) return;
       const rect = canvas.getBoundingClientRect();
       mouseX = e.clientX - rect.left;
       mouseY = e.clientY - rect.top;
     };
 
     const onScroll = () => {
+      if (!visible) {
+        lastScrollY = window.scrollY;
+        return;
+      }
       const nextY = window.scrollY;
       const delta = nextY - lastScrollY;
       lastScrollY = nextY;
       scrollVelocity = Math.max(-45, Math.min(45, scrollVelocity + delta * 0.35));
     };
 
+    const onVisibilityChange = () => {
+      tabVisible = document.visibilityState === "visible";
+      syncLoop();
+    };
+
     resize();
-    loop();
+    syncLoop();
 
     const themeObserver = new MutationObserver(() => {
-      if (prefersReduced) drawFrame();
+      drawFrame();
     });
     themeObserver.observe(document.documentElement, {
       attributes: true,
@@ -145,20 +173,23 @@ export function WobbleLinesCanvas({ className = "" }: { className?: string }) {
       io = new IntersectionObserver(
         (entries) => {
           visible = entries.some((entry) => entry.isIntersecting);
+          syncLoop();
         },
         { threshold: 0.01 }
       );
       io.observe(canvas);
     }
 
+    document.addEventListener("visibilitychange", onVisibilityChange);
     window.addEventListener("resize", resize);
     window.addEventListener("pointermove", onPointerMove, { passive: true });
     window.addEventListener("scroll", onScroll, { passive: true });
 
     return () => {
-      window.cancelAnimationFrame(animId);
+      stopLoop();
       io?.disconnect();
       themeObserver.disconnect();
+      document.removeEventListener("visibilitychange", onVisibilityChange);
       window.removeEventListener("resize", resize);
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("scroll", onScroll);

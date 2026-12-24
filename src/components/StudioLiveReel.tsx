@@ -48,16 +48,19 @@ export function StudioLiveReel({
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     let animId = 0;
-    let visible = true;
+    let visible = typeof IntersectionObserver === "undefined";
+    let tabVisible =
+      typeof document === "undefined" || document.visibilityState === "visible";
     let t = 0;
 
     const resize = () => {
-      const maxDpr = window.innerWidth < 768 ? 1.25 : 1.75;
+      const maxDpr = window.innerWidth <= 768 ? 1.5 : 1.75;
       const dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
       const rect = canvas.getBoundingClientRect();
       canvas.width = Math.max(1, Math.floor(rect.width * dpr));
       canvas.height = Math.max(1, Math.floor(rect.height * dpr));
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      draw();
     };
 
     const draw = () => {
@@ -607,37 +610,57 @@ export function StudioLiveReel({
       }
     };
 
-    const loop = () => {
-      if (visible) {
-        draw();
-        t += 0.02;
-      }
-      if (!prefersReduced) {
-        animId = window.requestAnimationFrame(loop);
+    const stopLoop = () => {
+      if (animId !== 0) {
+        window.cancelAnimationFrame(animId);
+        animId = 0;
       }
     };
 
-    resize();
-    draw();
-    if (!prefersReduced) {
+    const loop = () => {
+      animId = 0;
+      if (!visible || !tabVisible || prefersReduced) return;
+      draw();
+      t += 0.02;
       animId = window.requestAnimationFrame(loop);
-    }
+    };
+
+    const syncLoop = () => {
+      if (visible && tabVisible && !prefersReduced) {
+        if (animId === 0) {
+          animId = window.requestAnimationFrame(loop);
+        }
+      } else {
+        stopLoop();
+      }
+    };
+
+    const onVisibilityChange = () => {
+      tabVisible = document.visibilityState === "visible";
+      syncLoop();
+    };
+
+    resize();
+    syncLoop();
 
     let io: IntersectionObserver | null = null;
     if (typeof IntersectionObserver !== "undefined") {
       io = new IntersectionObserver(
         (entries) => {
           visible = entries.some((e) => e.isIntersecting);
+          syncLoop();
         },
         { threshold: 0.01 }
       );
       io.observe(canvas);
     }
 
+    document.addEventListener("visibilitychange", onVisibilityChange);
     window.addEventListener("resize", resize);
     return () => {
-      window.cancelAnimationFrame(animId);
+      stopLoop();
       io?.disconnect();
+      document.removeEventListener("visibilitychange", onVisibilityChange);
       window.removeEventListener("resize", resize);
     };
   }, [variant]);

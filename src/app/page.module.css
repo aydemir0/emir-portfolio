@@ -37,7 +37,7 @@
 .microUpper {
   margin: 0 0 1rem;
   font-family: var(--font-pixel), var(--font-geist-mono), monospace;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--studio-muted);
@@ -51,13 +51,15 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 0.84rem 1.8rem;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0.78rem 1.65rem;
   border: 1px solid var(--studio-btn-border);
   border-radius: 3px;
   background: transparent;
   backdrop-filter: blur(8px);
   color: var(--studio-ink);
-  font-size: 0.84rem;
+  font-size: 0.875rem;
   font-weight: 500;
   letter-spacing: -0.01em;
   text-decoration: none;
@@ -94,11 +96,13 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 0.84rem 1.65rem;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0.78rem 1.55rem;
   background: transparent;
   border: 0;
   color: var(--studio-ink);
-  font-size: 0.84rem;
+  font-size: 0.875rem;
   font-weight: 500;
   letter-spacing: -0.01em;
   text-decoration: none;
@@ -341,9 +345,10 @@
   backdrop-filter: blur(8px);
   border: 1px solid rgba(255, 255, 255, 0.28);
   color: #ffffff;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 500;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
 }
 
 .heroVideoWrap:hover .reelPlayOverlay {
@@ -352,8 +357,10 @@
 
 .heroCenterTagline {
   margin: 0;
+  max-width: 40rem;
   text-align: center;
-  font-size: clamp(0.96rem, 1.25vw, 1.12rem);
+  font-size: clamp(1rem, 1.25vw, 1.12rem);
+  line-height: 1.52;
   font-weight: 400;
   letter-spacing: -0.01em;
   color: var(--studio-ink-soft);
@@ -379,10 +386,10 @@
 }
 
 .heroBottomTagline {
-  width: min(23rem, 100%);
+  width: min(24rem, 100%);
   padding-top: 0.9rem;
   border-top: 1.5px solid var(--studio-eyebrow);
-  font-size: 0.9rem;
+  font-size: 1rem;
   line-height: 1.5;
 }
 
@@ -446,7 +453,7 @@
 
 .workRightCol p {
   margin: 0;
-  font-size: 0.98rem;
+  font-size: 1rem;
   line-height: 1.62;
   color: var(--studio-muted);
 }
@@ -480,10 +487,14 @@
 .dragHintLabel {
   margin-left: 0.35rem;
   font-family: var(--font-pixel), var(--font-geist-mono), monospace;
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--studio-muted);
+}
+
+.dragHintMobile {
+  display: none;
 }
 
 .workRailOuter {
@@ -542,6 +553,9 @@
   cursor: grab;
   user-select: none;
   -webkit-overflow-scrolling: touch;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline-start: clamp(1.25rem, 3.4vw, 3.25rem);
+  touch-action: pan-x pan-y;
   scrollbar-width: none;
 }
 
@@ -552,12 +566,14 @@
 .railDragging {
   cursor: grabbing !important;
   scroll-behavior: auto !important;
+  scroll-snap-type: none !important;
 }
 
 .railCard {
   flex: 0 0 425px;
   display: flex;
   flex-direction: column;
+  scroll-snap-align: start;
 }
 
 .railMedia {
@@ -604,12 +620,17 @@
   right: 1.15rem;
   bottom: 1.15rem;
   z-index: 3;
-  padding: 0.58rem 1.05rem;
+  min-height: 44px;
+  min-width: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.625rem 1.1rem;
   border-radius: 8px;
   background: var(--yellow);
   border: 1px solid #111215;
   color: #111215;
-  font-size: 0.78rem;
+  font-size: 0.8125rem;
   font-weight: 600;
   letter-spacing: -0.01em;
   text-decoration: none;
@@ -625,7 +646,7 @@
 }
 
 .railCleanTitle {
-  margin: 0.9rem 0 0;
+  margin: 0.65rem 0 0;
   font-size: 1.18rem;
   font-weight: 500;
   letter-spacing: -0.02em;
@@ -633,6 +654,9 @@
 }
 
 .railCleanTitle a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   color: inherit;
   text-decoration: none;
 }
@@ -672,7 +696,7 @@
 .archiveLabel {
   display: block;
   font-family: var(--font-pixel), var(--font-geist-mono), monospace;
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--studio-eyebrow);
@@ -681,7 +705,7 @@
 
 .archiveHeaderCol p {
   margin: 0;
-  font-size: 0.9rem;
+  font-size: 1rem;
   line-height: 1.55;
   color: var(--studio-muted);
 }
@@ -718,13 +742,13 @@
 
 .archiveItemTop span {
   font-family: var(--font-geist-mono), monospace;
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   color: var(--studio-eyebrow);
 }
 
 .archiveProjectItem p {
   margin: 0;
-  font-size: 0.86rem;
+  font-size: 1rem;
   line-height: 1.58;
   color: var(--studio-muted);
 }
@@ -754,7 +778,7 @@
 .monolithEyebrow {
   margin: 0 0 1rem;
   font-family: var(--font-pixel), var(--font-geist-mono), monospace;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--studio-eyebrow);
@@ -777,14 +801,14 @@
 }
 
 .tinyIndexBox {
-  width: 30px;
-  height: 30px;
+  width: 32px;
+  height: 32px;
   display: grid;
   place-items: center;
   border: 1px solid var(--studio-btn-border);
   border-radius: 2px;
   font-family: var(--font-pixel), var(--font-geist-mono), monospace;
-  font-size: 0.65rem;
+  font-size: 0.75rem;
   color: var(--studio-muted);
   margin-top: 0.25rem;
 }
@@ -795,7 +819,7 @@
   gap: 0.75rem;
   margin-bottom: 0.5rem;
   font-family: var(--font-geist-mono), monospace;
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   letter-spacing: 0.1em;
   color: var(--studio-muted);
 }
@@ -817,7 +841,7 @@
 .industryLeft p {
   margin: 0;
   max-width: 30rem;
-  font-size: 0.94rem;
+  font-size: 1rem;
   line-height: 1.62;
   color: var(--studio-ink-soft);
 }
@@ -830,14 +854,17 @@
 }
 
 .proofInlineLinks {
-  margin-top: 1.4rem;
+  margin-top: 1.1rem;
   display: flex;
   flex-wrap: wrap;
-  gap: 1.15rem;
-  font-size: 0.86rem;
+  gap: 0.5rem 1.15rem;
+  font-size: 0.9375rem;
 }
 
 .proofInlineLinks a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   color: var(--studio-eyebrow);
   font-weight: 500;
   text-decoration: none;
@@ -935,7 +962,7 @@
   max-width: 15rem;
   text-align: right;
   font-family: var(--font-geist-mono), monospace;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--studio-muted);
@@ -968,7 +995,7 @@
 .bauhausCellCobalt span,
 .bauhausCellStone span {
   font-family: var(--font-pixel), var(--font-geist-mono), monospace;
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   opacity: 0.78;
@@ -1040,14 +1067,14 @@
 .commRoleLabel {
   display: block;
   margin-bottom: 0.55rem;
-  font-size: 0.76rem;
+  font-size: 0.8125rem;
   font-weight: 500;
   color: var(--studio-eyebrow);
 }
 
 .commHairlineItem p {
   margin: 0;
-  font-size: 0.85rem;
+  font-size: 1rem;
   line-height: 1.58;
   color: var(--studio-muted);
 }
@@ -1083,7 +1110,7 @@
 
 .expHeaderSub {
   margin: 0;
-  font-size: 0.96rem;
+  font-size: 1rem;
   line-height: 1.62;
   color: var(--studio-muted);
 }
@@ -1117,7 +1144,7 @@
   display: inline-block;
   margin-bottom: 0.55rem;
   font-family: var(--font-pixel), var(--font-geist-mono), monospace;
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--studio-eyebrow);
@@ -1148,7 +1175,7 @@
   display: flex;
   flex-direction: column;
   gap: 0.45rem;
-  font-size: 0.92rem;
+  font-size: 1rem;
   line-height: 1.58;
   color: var(--studio-ink-soft);
 }
@@ -1158,7 +1185,7 @@
   margin-top: 1rem;
   padding-top: 0.75rem;
   border-top: 1px solid var(--studio-rule);
-  font-size: 0.76rem;
+  font-size: 0.8125rem;
   font-weight: 600;
   color: var(--studio-eyebrow);
 }
@@ -1189,7 +1216,7 @@
 
 .footerAvailability {
   margin: 1.15rem 0 0;
-  font-size: 0.88rem;
+  font-size: 1rem;
   line-height: 1.6;
   color: var(--studio-muted);
 }
@@ -1238,12 +1265,15 @@
 .footerLinkCols div {
   display: flex;
   flex-direction: column;
-  gap: 0.9rem;
+  gap: 0.15rem;
 }
 
 .footerLinkCols a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
   color: var(--studio-ink);
-  font-size: 0.98rem;
+  font-size: 1rem;
   text-decoration: none;
   transition: color 160ms ease;
 }
@@ -1292,15 +1322,15 @@
 }
 
 .backTopSquare {
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   display: grid;
   place-items: center;
   border: 1px solid var(--studio-btn-border);
   border-radius: 2px;
   color: var(--studio-ink);
   text-decoration: none;
-  font-size: 0.95rem;
+  font-size: 1rem;
   flex-shrink: 0;
 }
 
@@ -1314,10 +1344,14 @@
   display: flex;
   justify-content: space-between;
   gap: 1.5rem;
-  font-size: 0.82rem;
+  font-size: 0.875rem;
 }
 
 .footerSocialBar a {
+  min-height: 44px;
+  min-width: 44px;
+  display: inline-flex;
+  align-items: center;
   color: var(--studio-ink);
   text-decoration: none;
 }
@@ -1334,7 +1368,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  font-size: 0.76rem;
+  font-size: 0.8125rem;
   color: var(--studio-muted);
 }
 
@@ -1375,15 +1409,18 @@
 
 .contactModalHeader span {
   font-family: var(--font-pixel), var(--font-geist-mono), monospace;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--studio-eyebrow);
 }
 
 .contactModalClose {
-  width: 34px;
-  height: 34px;
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   border: 1px solid var(--studio-btn-border);
   border-radius: 3px;
   background: transparent;
@@ -1494,15 +1531,16 @@
 @media (max-width: 768px) {
   .homeHeaderTop {
     min-height: 0;
-    padding: 5.4rem 1.25rem 1.75rem;
-    gap: 1.35rem;
+    padding: 4.75rem 1.25rem 0.75rem;
+    gap: 0.85rem;
   }
 
   .heroStageCenter {
     display: flex;
     flex-direction: column;
-    gap: 1.25rem;
+    gap: 0.8rem;
     min-height: 0;
+    width: 100%;
   }
 
   .heroDisplayHeading {
@@ -1516,7 +1554,7 @@
   .lineYour,
   .lineFascinating {
     position: static;
-    font-size: clamp(2.05rem, 10.2vw, 3.1rem);
+    font-size: clamp(1.9rem, 9.4vw, 2.75rem);
     line-height: 1.06;
     transform: none !important;
   }
@@ -1526,39 +1564,91 @@
   }
 
   .heroVideoWrap {
-    width: min(76vw, 274px);
-    aspect-ratio: 9 / 13;
+    width: min(54vw, 192px);
+    aspect-ratio: 4 / 4.25;
     margin: 0 auto;
+    border-radius: 12px;
     transform: none !important;
+  }
+
+  .heroPortraitImg {
+    object-position: 39% 36%;
   }
 
   .reelPlayOverlay {
     opacity: 1;
+    padding-bottom: 0.65rem;
+  }
+
+  .reelPlayOverlay span {
+    padding: 0.36rem 0.78rem;
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+  }
+
+  .heroCenterTagline {
+    font-size: 1rem;
+    line-height: 1.46;
+    max-width: 22.5rem;
   }
 
   .homeHeaderLower {
-    padding: 1.25rem 1.25rem 3.5rem;
+    padding: 0.4rem 1.25rem 2.25rem;
     flex-direction: column;
     align-items: stretch;
-    gap: 1.75rem;
+    gap: 1.15rem;
   }
 
   .heroDualCtas {
     justify-content: center;
-    gap: 0.75rem;
+    gap: 0.65rem;
+  }
+
+  .heroDualCtas .outlineWipeBtn,
+  .heroDualCtas .bracketGhostBtn {
+    padding: 0.68rem 1.15rem;
+  }
+
+  .heroBottomTagline {
+    padding-top: 0.7rem;
   }
 
   .stepNotchLeft {
     width: 34vw;
-    height: 24px;
+    height: 18px;
+  }
+
+  .workSection {
+    padding: 3rem 0 2.75rem;
+  }
+
+  .workHeaderGrid {
+    gap: 1.25rem;
+    margin-bottom: 1.75rem;
+  }
+
+  .dragHintDesktop {
+    display: none;
+  }
+
+  .dragHintMobile {
+    display: inline;
+  }
+
+  .horizontalWorkRail {
+    gap: 1rem;
+    padding: 0.25rem 1.25rem 1.15rem;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline-start: 1.25rem;
   }
 
   .railCard {
-    flex: 0 0 295px;
+    flex: 0 0 min(77vw, 294px);
+    scroll-snap-align: start;
   }
 
   .railMedia {
-    height: 345px;
+    height: 268px;
     border-radius: 14px;
   }
 
@@ -1567,17 +1657,47 @@
     transform: none;
   }
 
+  .projectArchiveStrip {
+    margin-top: 2.25rem;
+    padding-top: 1.75rem;
+    gap: 1.25rem;
+  }
+
+  .archiveProjectItem {
+    padding: 1.15rem 1.25rem;
+  }
+
   .blackRoundedBlocks {
-    border-radius: 1.6rem;
+    border-radius: 1.5rem;
+    padding: 3rem 0;
+  }
+
+  .industryRow {
+    padding: 1.85rem 0;
+    gap: 1.35rem;
   }
 
   .industryLeft {
     grid-template-columns: 1fr;
-    gap: 0.65rem;
+    gap: 0.5rem;
+  }
+
+  .industryBtns {
+    margin-top: 1rem;
   }
 
   .industryMediaCard {
-    height: 215px;
+    height: 185px;
+  }
+
+  .homeAbout {
+    padding-top: 3rem;
+  }
+
+  .aboutSplitCopy {
+    margin-top: 1.5rem;
+    margin-bottom: 2rem;
+    gap: 1.15rem;
   }
 
   .aboutSplitCopy,
@@ -1588,17 +1708,69 @@
     grid-template-columns: 1fr;
   }
 
+  .bauhausCellArch,
+  .bauhausCellPortrait {
+    display: none;
+  }
+
+  .bauhausCellCobalt,
+  .bauhausCellStone {
+    min-height: 0;
+    padding: 1.35rem 1.25rem;
+  }
+
+  .yellowOrbMark {
+    position: absolute;
+    top: 1.25rem;
+    right: 1.25rem;
+    width: 22px;
+    height: 22px;
+  }
+
+  .communityBand {
+    padding: 2.25rem 0 2.5rem;
+  }
+
+  .communityFourCols {
+    gap: 1.25rem;
+  }
+
+  .partnershipsSection {
+    padding: 3rem 0;
+  }
+
+  .expHeaderSplit {
+    margin-bottom: 1.75rem;
+    gap: 1rem;
+  }
+
   .partnerCard {
-    padding: 1.5rem;
+    padding: 1.25rem;
+    gap: 1rem;
   }
 
   .animusFooter {
-    padding-bottom: 6.25rem;
+    padding: 3.25rem 0 calc(5.25rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .footerTopBar {
+    gap: 1.75rem;
+    margin-bottom: 2.25rem;
+  }
+
+  .footerDirectoryRow {
+    display: block;
+    margin-bottom: 2rem;
   }
 
   .footerLinkCols {
+    width: 100%;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1.25rem 2rem;
+    gap: 0.15rem 1.25rem;
+  }
+
+  .footerLinkCols > div {
+    display: contents;
   }
 
   .whitePixelOrnaments {
@@ -1613,24 +1785,46 @@
   .mobileActionStrip {
     position: fixed;
     left: 50%;
-    bottom: 0.85rem;
-    transform: translateX(-50%);
+    bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
     z-index: 80;
     display: inline-flex;
     align-items: center;
     gap: 0.3rem;
     padding: 0.3rem;
     border-radius: 12px;
-    background: rgba(16, 17, 21, 0.92);
+    background: rgba(16, 17, 21, 0.94);
     backdrop-filter: blur(14px);
-    border: 1px solid rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.18);
     box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45);
+    transition:
+      opacity 180ms ease,
+      transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+      visibility 180ms ease;
+  }
+
+  .mobileActionStripHidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translate3d(-50%, 16px, 0);
+  }
+
+  .mobileActionStripVisible {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translate3d(-50%, 0, 0);
   }
 
   .mobileActionStrip a {
-    padding: 0.5rem 0.9rem;
+    min-height: 44px;
+    min-width: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.625rem 1rem;
     border-radius: 9px;
-    font-size: 0.78rem;
+    font-size: 0.8125rem;
     font-weight: 500;
     color: #ffffff;
     text-decoration: none;

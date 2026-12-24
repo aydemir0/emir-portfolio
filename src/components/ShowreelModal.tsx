@@ -96,7 +96,7 @@ export default function ShowreelModal({ onClose }: { onClose: () => void }) {
         <div className="px-4 sm:px-6 py-3.5 border-b border-white/12 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <span className="inline-block w-2 h-2 rounded-full bg-[#fedc5d] animate-pulse" />
-            <span className="font-mono text-[11px] tracking-[0.14em] uppercase text-white/75">
+            <span className="font-mono text-xs tracking-[0.14em] uppercase text-white/75">
               STUDIO SHOWREEL · {current.num} / 0{CHAPTERS.length}
             </span>
           </div>
@@ -105,7 +105,7 @@ export default function ShowreelModal({ onClose }: { onClose: () => void }) {
             <button
               type="button"
               onClick={() => setPaused((p) => !p)}
-              className="px-3 py-1.5 rounded-[3px] border border-white/25 text-xs font-mono text-white/85 hover:bg-white hover:text-black transition-colors cursor-pointer"
+              className="min-h-[44px] min-w-[44px] px-3.5 py-2 rounded-[3px] border border-white/25 text-xs font-mono text-white/85 hover:bg-white hover:text-black transition-colors cursor-pointer inline-flex items-center justify-center"
             >
               {paused ? "► Play" : "❚❚ Pause"}
             </button>
@@ -113,7 +113,7 @@ export default function ShowreelModal({ onClose }: { onClose: () => void }) {
               type="button"
               onClick={onClose}
               aria-label="Close showreel"
-              className="w-8 h-8 rounded-[3px] border border-white/25 text-lg leading-none flex items-center justify-center hover:bg-white hover:text-black transition-colors cursor-pointer"
+              className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-[3px] border border-white/25 text-lg leading-none flex items-center justify-center hover:bg-white hover:text-black transition-colors cursor-pointer"
             >
               ×
             </button>
@@ -126,13 +126,13 @@ export default function ShowreelModal({ onClose }: { onClose: () => void }) {
 
           <div className="absolute inset-x-0 bottom-0 p-5 sm:p-8 bg-gradient-to-t from-black/92 via-black/65 to-transparent flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div className="max-w-xl">
-              <p className="font-mono text-[10.5px] tracking-[0.14em] text-[#fedc5d] uppercase mb-1.5">
+              <p className="font-mono text-xs tracking-[0.14em] text-[#fedc5d] uppercase mb-1.5">
                 {current.tag}
               </p>
               <h3 className="text-2xl sm:text-3xl font-normal tracking-tight mb-2">
                 {current.title}
               </h3>
-              <p className="text-xs sm:text-sm text-white/75 leading-relaxed">
+              <p className="text-sm sm:text-base text-white/80 leading-relaxed">
                 {current.summary}
               </p>
             </div>
@@ -142,7 +142,7 @@ export default function ShowreelModal({ onClose }: { onClose: () => void }) {
                 <Link
                   href={current.caseHref}
                   onClick={onClose}
-                  className="px-4 py-2.5 rounded-[3px] bg-[#fedc5d] text-[#111215] text-xs font-semibold hover:opacity-90 transition-opacity"
+                  className="min-h-[44px] inline-flex items-center justify-center px-4 py-2.5 rounded-[3px] bg-[#fedc5d] text-[#111215] text-xs font-semibold hover:opacity-90 transition-opacity"
                 >
                   Case Study →
                 </Link>
@@ -152,7 +152,7 @@ export default function ShowreelModal({ onClose }: { onClose: () => void }) {
                   href={current.liveHref}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="px-4 py-2.5 rounded-[3px] border border-white/35 text-white text-xs font-medium hover:bg-white hover:text-black transition-colors"
+                  className="min-h-[44px] inline-flex items-center justify-center px-4 py-2.5 rounded-[3px] border border-white/35 text-white text-xs font-medium hover:bg-white hover:text-black transition-colors"
                 >
                   Open Live ↗
                 </a>
@@ -168,11 +168,11 @@ export default function ShowreelModal({ onClose }: { onClose: () => void }) {
               key={ch.num}
               type="button"
               onClick={() => setIdx(i)}
-              className={`px-4 py-3 text-left transition-colors cursor-pointer ${
-                idx === i ? "bg-[#3851e5] text-white" : "bg-transparent text-white/65 hover:text-white"
+              className={`min-h-[44px] px-4 py-3 text-left transition-colors cursor-pointer ${
+                idx === i ? "bg-[#3851e5] text-white" : "bg-transparent text-white/70 hover:text-white"
               }`}
             >
-              <span className="block font-mono text-[10px] opacity-75">{ch.num}</span>
+              <span className="block font-mono text-xs opacity-80">{ch.num}</span>
               <span className="block text-xs font-medium truncate">{ch.title}</span>
             </button>
           ))}

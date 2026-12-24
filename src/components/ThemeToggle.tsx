@@ -13,7 +13,7 @@ export function ThemeToggle() {
   }, []);
 
   if (!mounted) {
-    return <div className="w-10 h-10 opacity-0" />;
+    return <div className="w-11 h-11 min-w-[44px] min-h-[44px] opacity-0" />;
   }
 
   const activeTheme = resolvedTheme ?? theme ?? "dark";
@@ -31,7 +31,7 @@ export function ThemeToggle() {
     <button
       type="button"
       onClick={toggleTheme}
-      className="w-10 h-10 flex items-center justify-center rounded-[3px] border border-current/30 text-current opacity-90 hover:opacity-100 transition-all cursor-pointer"
+      className="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-[3px] border border-current/30 text-current opacity-90 hover:opacity-100 transition-all cursor-pointer"
       aria-label="Toggle theme"
       title={isDark ? "Switch to light mode" : "Switch to dark mode"}
     >

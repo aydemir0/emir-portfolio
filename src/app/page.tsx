@@ -178,9 +178,18 @@ export default function Home() {
   const [heroScroll, setHeroScroll] = useState(0);
   const [contactOpen, setContactOpen] = useState(false);
   const [reelOpen, setReelOpen] = useState(false);
+  const [navDrawerOpen, setNavDrawerOpen] = useState(false);
+  const [heroCtasLeftScreen, setHeroCtasLeftScreen] = useState(false);
+  const [footerVisible, setFooterVisible] = useState(false);
+
+  const heroCtasRef = useRef<HTMLDivElement>(null);
+  const footerContactRef = useRef<HTMLElement>(null);
 
   const [workRailRef, workDragging, workProgress, scrollWork, scrubWork, workRailProps] =
     useDraggableRail();
+
+  const showMobileBar =
+    heroCtasLeftScreen && !footerVisible && !contactOpen && !reelOpen && !navDrawerOpen;
 
   useEffect(() => {
     const prefersReduced =
@@ -198,6 +207,62 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
+    const heroEl = heroCtasRef.current;
+    const footerEl = footerContactRef.current;
+    if (!heroEl && !footerEl) return;
+
+    const syncByRect = () => {
+      if (heroEl) {
+        const rect = heroEl.getBoundingClientRect();
+        // True once hero CTAs have scrolled completely above the top of the viewport
+        const hasHeight = rect.height > 0 || rect.width > 0;
+        if (hasHeight) {
+          setHeroCtasLeftScreen(rect.bottom <= 0);
+        }
+      }
+      if (footerEl) {
+        const rect = footerEl.getBoundingClientRect();
+        const hasHeight = rect.height > 0 || rect.width > 0;
+        if (hasHeight) {
+          setFooterVisible(rect.top < window.innerHeight && rect.bottom > 0);
+        }
+      }
+    };
+
+    let io: IntersectionObserver | null = null;
+    if (typeof IntersectionObserver !== "undefined") {
+      io = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (entry.target === heroEl) {
+              if (entry.isIntersecting) {
+                setHeroCtasLeftScreen(false);
+              } else {
+                setHeroCtasLeftScreen(
+                  entry.boundingClientRect.bottom <= 0 || window.scrollY > 180
+                );
+              }
+            } else if (entry.target === footerEl) {
+              setFooterVisible(entry.isIntersecting);
+            }
+          }
+        },
+        { threshold: 0.02 }
+      );
+      if (heroEl) io.observe(heroEl);
+      if (footerEl) io.observe(footerEl);
+    }
+
+    window.addEventListener("scroll", syncByRect, { passive: true });
+    window.addEventListener("resize", syncByRect);
+    return () => {
+      io?.disconnect();
+      window.removeEventListener("scroll", syncByRect);
+      window.removeEventListener("resize", syncByRect);
+    };
+  }, []);
+
+  useEffect(() => {
     if (!contactOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") setContactOpen(false);
@@ -210,7 +275,10 @@ export default function Home() {
     <div className={styles.shell}>
       <IntroCurtain />
       <StudioCursor />
-      <Navbar onOpenContact={() => setContactOpen(true)} />
+      <Navbar
+        onOpenContact={() => setContactOpen(true)}
+        onDrawerChange={setNavDrawerOpen}
+      />
 
       <main id="main-content" data-testid="main-content-wrapper">
         {/* =========================================================
@@ -283,7 +351,7 @@ export default function Home() {
           </div>
 
           <div className={styles.homeHeaderLower}>
-            <div className={styles.heroDualCtas}>
+            <div ref={heroCtasRef} className={styles.heroDualCtas}>
               <AnimusBtn href="#work">See Our Work</AnimusBtn>
               <AnimusBtn onClick={() => setContactOpen(true)} bracketOnly>
                 Work With Me
@@ -341,7 +409,8 @@ export default function Home() {
                     →
                   </button>
                   <span className={styles.dragHintLabel} aria-hidden="true">
-                    Drag or click arrows
+                    <span className={styles.dragHintDesktop}>Drag or click arrows</span>
+                    <span className={styles.dragHintMobile}>Swipe</span>
                   </span>
                 </div>
               </div>
@@ -777,6 +846,7 @@ export default function Home() {
             ========================================================= */}
         <section
           id="contact"
+          ref={footerContactRef}
           data-nav-surface="adaptive"
           className={styles.animusFooter}
         >
@@ -903,13 +973,29 @@ export default function Home() {
         </div>
       )}
 
-      <div className={styles.mobileActionStrip} data-testid="mobile-action-strip">
-        <a href={profile.socials.cv}>CV</a>
-        <a href={profile.socials.github} target="_blank" rel="noopener noreferrer">
+      <div
+        className={`${styles.mobileActionStrip} ${
+          showMobileBar ? styles.mobileActionStripVisible : styles.mobileActionStripHidden
+        }`}
+        data-testid="mobile-action-strip"
+        data-visible={showMobileBar ? "true" : "false"}
+        aria-hidden={!showMobileBar}
+        inert={!showMobileBar ? true : undefined}
+      >
+        <a href={profile.socials.cv} tabIndex={showMobileBar ? undefined : -1}>
+          CV
+        </a>
+        <a
+          href={profile.socials.github}
+          target="_blank"
+          rel="noopener noreferrer"
+          tabIndex={showMobileBar ? undefined : -1}
+        >
           GitHub
         </a>
         <a
           href="#contact"
+          tabIndex={showMobileBar ? undefined : -1}
           onClick={(e) => {
             e.preventDefault();
             setContactOpen(true);

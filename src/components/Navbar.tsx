@@ -77,9 +77,11 @@ export function CursiveBrandMark({ className = "h-9 w-auto" }: { className?: str
 export function Navbar({
   isHomePage = true,
   onOpenContact,
+  onDrawerChange,
 }: {
   isHomePage?: boolean;
   onOpenContact?: () => void;
+  onDrawerChange?: (open: boolean) => void;
 }) {
   const [active, setActive] = useState<string>("");
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -160,6 +162,10 @@ export function Navbar({
       window.removeEventListener("resize", checkSurface);
     };
   }, [isHomePage]);
+
+  useEffect(() => {
+    onDrawerChange?.(drawerOpen);
+  }, [drawerOpen, onDrawerChange]);
 
   useEffect(() => {
     if (!drawerOpen) return;
@@ -255,14 +261,14 @@ export function Navbar({
               <button
                 type="button"
                 onClick={onOpenContact}
-                className={`hidden md:inline-flex items-center justify-center h-10 px-5 rounded-[3px] border backdrop-blur-md text-[13px] font-medium tracking-[-0.01em] transition-all duration-200 cursor-pointer ${borderClass}`}
+                className={`hidden md:inline-flex items-center justify-center h-11 min-h-[44px] px-5 rounded-[3px] border backdrop-blur-md text-[13px] font-medium tracking-[-0.01em] transition-all duration-200 cursor-pointer ${borderClass}`}
               >
                 Get In Touch
               </button>
             ) : (
               <a
                 href={isHomePage ? "#contact" : "/#contact"}
-                className={`hidden md:inline-flex items-center justify-center h-10 px-5 rounded-[3px] border backdrop-blur-md text-[13px] font-medium tracking-[-0.01em] transition-all duration-200 ${borderClass}`}
+                className={`hidden md:inline-flex items-center justify-center h-11 min-h-[44px] px-5 rounded-[3px] border backdrop-blur-md text-[13px] font-medium tracking-[-0.01em] transition-all duration-200 ${borderClass}`}
               >
                 Get In Touch
               </a>
@@ -321,14 +327,14 @@ export function Navbar({
 
             <div>
               <div className="flex items-center justify-between pb-3">
-                <span className="font-mono text-[10.5px] tracking-[0.16em] uppercase text-white/65">
+                <span className="font-mono text-xs tracking-[0.16em] uppercase text-white/75">
                   Studio Directory
                 </span>
                 <button
                   type="button"
                   onClick={() => setDrawerOpen(false)}
                   aria-label="Close navigation menu"
-                  className="w-8 h-8 flex items-center justify-center text-white/80 hover:text-white transition-colors cursor-pointer"
+                  className="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center text-white/85 hover:text-white transition-colors cursor-pointer"
                 >
                   <span aria-hidden="true" className="text-2xl font-light leading-none">
                     ×
@@ -342,7 +348,7 @@ export function Navbar({
                     key={item.num}
                     href={resolveDrawerHref(item.href, item.homeOnly)}
                     onClick={() => setDrawerOpen(false)}
-                    className="group flex items-baseline gap-6 py-3 text-[24px] font-light tracking-[-0.015em] text-white hover:pl-2 transition-all"
+                    className="group min-h-[44px] flex items-baseline gap-6 py-3 text-[22px] sm:text-[24px] font-light tracking-[-0.015em] text-white hover:pl-2 transition-all"
                   >
                     <span
                       className="text-[13.5px] text-white/85"
@@ -363,15 +369,15 @@ export function Navbar({
                   setDrawerOpen(false);
                   onOpenContact?.();
                 }}
-                className="block w-full py-3 px-4 rounded-[3px] border border-white/35 text-white text-[13px] font-medium text-center hover:bg-white hover:text-[#3851e5] transition-colors"
+                className="min-h-[44px] flex items-center justify-center w-full py-3 px-4 rounded-[3px] border border-white/35 text-white text-[13px] font-medium text-center hover:bg-white hover:text-[#3851e5] transition-colors"
               >
                 Start a Project
               </a>
-              <div className="grid grid-cols-2 gap-2.5 text-[12.5px] font-medium">
+              <div className="grid grid-cols-2 gap-2.5 text-[13px] font-medium">
                 <Link
                   href="/recruiter"
                   onClick={() => setDrawerOpen(false)}
-                  className="py-2.5 px-3 rounded-[3px] border border-white/35 text-white text-center hover:bg-white hover:text-[#3851e5] transition-colors"
+                  className="min-h-[44px] flex items-center justify-center py-2.5 px-3 rounded-[3px] border border-white/35 text-white text-center hover:bg-white hover:text-[#3851e5] transition-colors"
                 >
                   Recruiter Brief
                 </Link>
@@ -380,12 +386,12 @@ export function Navbar({
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => setDrawerOpen(false)}
-                  className="py-2.5 px-3 rounded-[3px] border border-white/35 text-white text-center hover:bg-white hover:text-[#3851e5] transition-colors"
+                  className="min-h-[44px] flex items-center justify-center py-2.5 px-3 rounded-[3px] border border-white/35 text-white text-center hover:bg-white hover:text-[#3851e5] transition-colors"
                 >
                   Resume PDF
                 </a>
               </div>
-              <p className="pt-1.5 text-[10.5px] text-white/70 text-center">
+              <p className="pt-1.5 text-xs text-white/75 text-center">
                 © Muhammed Emir Aydın 2026 &nbsp;|&nbsp; Made in Türkiye
               </p>
             </div>
