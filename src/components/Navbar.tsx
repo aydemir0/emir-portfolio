@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useFocusTrap } from "../lib/useFocusTrap";
+import { useAskEmir } from "./ask-emir/AskEmirProvider";
 import { ThemeToggle } from "./ThemeToggle";
 
 const SECTIONS = ["work", "experience", "skills-map", "beyond", "about", "contact"];
@@ -89,6 +90,7 @@ export function Navbar({
   const [darkInk, setDarkInk] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const drawerRef = useRef<HTMLElement>(null);
+  const { syncOverlays } = useAskEmir();
 
   useFocusTrap(drawerOpen, drawerRef);
 
@@ -169,7 +171,8 @@ export function Navbar({
 
   useEffect(() => {
     onDrawerChange?.(drawerOpen);
-  }, [drawerOpen, onDrawerChange]);
+    syncOverlays({ navDrawerOpen: drawerOpen });
+  }, [drawerOpen, onDrawerChange, syncOverlays]);
 
   useEffect(() => {
     if (!drawerOpen) return;

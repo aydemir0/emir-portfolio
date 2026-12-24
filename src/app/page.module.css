@@ -1803,7 +1803,13 @@
   }
 
   .animusFooter {
-    padding: 2.65rem 0 calc(4.75rem + env(safe-area-inset-bottom, 0px));
+    padding: 2.65rem 0 calc(5.25rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .footerLegal {
+    flex-direction: column;
+    align-items: flex-start;
+    padding-right: 3.75rem;
   }
 
   .footerTopBar {
@@ -1828,11 +1834,6 @@
 
   .whitePixelOrnaments {
     display: none;
-  }
-
-  .footerLegal {
-    flex-direction: column;
-    align-items: flex-start;
   }
 
   .mobileActionStrip {
@@ -1869,19 +1870,28 @@
     transform: translate3d(-50%, 0, 0);
   }
 
-  .mobileActionStrip a {
+  .mobileActionStrip a,
+  .mobileAskBtn {
     min-height: 44px;
     min-width: 44px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: 0.625rem 1rem;
+    padding: 0.625rem 0.8rem;
     border-radius: 9px;
+    border: 0;
+    background: transparent;
     font-size: 0.8125rem;
     font-weight: 500;
     color: #ffffff;
     text-decoration: none;
     white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .mobileAskBtn {
+    border: 1px solid rgba(254, 220, 93, 0.42);
+    color: var(--yellow);
   }
 
   .yellowMobileCta {

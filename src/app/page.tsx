@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { CopyEmailButton } from "../components/CopyEmailButton";
+import { useAskEmir } from "../components/ask-emir/AskEmirProvider";
 import { IntroCurtain } from "../components/IntroCurtain";
 import { CycleText, HeroKineticName } from "../components/KineticTitle";
 import { CursiveBrandMark, Navbar } from "../components/Navbar";
@@ -194,6 +195,29 @@ export default function Home() {
 
   const showMobileBar =
     heroCtasLeftScreen && !footerVisible && !contactOpen && !reelOpen && !navDrawerOpen;
+
+  const { open: openAskEmir, lang: askLang, syncOverlays } = useAskEmir();
+
+  useEffect(() => {
+    syncOverlays({
+      isHomePage: true,
+      contactOpen,
+      reelOpen,
+      navDrawerOpen,
+      homeStripVisible: showMobileBar,
+    });
+  }, [contactOpen, reelOpen, navDrawerOpen, showMobileBar, syncOverlays]);
+
+  useEffect(() => {
+    return () => {
+      syncOverlays({
+        isHomePage: false,
+        homeStripVisible: false,
+        contactOpen: false,
+        reelOpen: false,
+      });
+    };
+  }, [syncOverlays]);
 
   useEffect(() => {
     const prefersReduced =
@@ -1035,6 +1059,14 @@ export default function Home() {
         >
           Contact
         </a>
+        <button
+          type="button"
+          tabIndex={showMobileBar ? undefined : -1}
+          onClick={(e) => openAskEmir(undefined, e.currentTarget)}
+          className={styles.mobileAskBtn}
+        >
+          {askLang === "tr" ? "Sor" : "Ask"}
+        </button>
       </div>
     </div>
   );

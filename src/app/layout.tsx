@@ -13,6 +13,7 @@ import {
 import "./globals.css";
 import { ThemeProvider } from "../components/ThemeProvider";
 import { PageTransitionBar } from "../components/PageTransitionBar";
+import { AskEmirProvider } from "../components/ask-emir/AskEmirProvider";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { SITE_URL } from "../config/site";
@@ -163,8 +164,10 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
         />
         <ThemeProvider attribute="data-theme" defaultTheme="dark" enableSystem={false}>
-          <PageTransitionBar />
-          {children}
+          <AskEmirProvider>
+            <PageTransitionBar />
+            {children}
+          </AskEmirProvider>
         </ThemeProvider>
         <Analytics />
         <SpeedInsights />
