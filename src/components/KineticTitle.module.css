@@ -1,0 +1,84 @@
+.wordGroup {
+  display: inline-block;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.letterSlot {
+  position: relative;
+  display: inline-grid;
+  align-items: baseline;
+  justify-items: center;
+  vertical-align: top;
+  height: 1.04em;
+  line-height: 1;
+  padding-inline: var(--slot-pad, 0em);
+  transition: padding-inline var(--transition-ms, 200ms) cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.geistSizer {
+  grid-area: 1 / 1;
+  visibility: hidden;
+  pointer-events: none;
+  user-select: none;
+  font-family: var(--font-geist-sans), sans-serif;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 1;
+}
+
+.glyphLayer {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  height: 1em;
+  line-height: 1;
+  white-space: pre;
+  pointer-events: none;
+  transform-origin: 50% 62%;
+  transform: translate3d(-50%, var(--baseline-shift, 0em), 0) scale(var(--glyph-scale, 1));
+  will-change: opacity, transform;
+}
+
+.glyphEnter {
+  animation: heroGlyphIn var(--transition-ms, 200ms) cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.glyphExit {
+  animation: heroGlyphOut var(--transition-ms, 200ms) cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes heroGlyphIn {
+  from {
+    opacity: 0;
+    transform: translate3d(-50%, calc(var(--baseline-shift, 0em) + 0.04em), 0)
+      scale(calc(var(--glyph-scale, 1) * 0.95));
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(-50%, var(--baseline-shift, 0em), 0) scale(var(--glyph-scale, 1));
+  }
+}
+
+@keyframes heroGlyphOut {
+  from {
+    opacity: 1;
+    transform: translate3d(-50%, var(--baseline-shift, 0em), 0) scale(var(--glyph-scale, 1));
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(-50%, calc(var(--baseline-shift, 0em) - 0.04em), 0)
+      scale(calc(var(--glyph-scale, 1) * 0.96));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .letterSlot {
+    transition: none !important;
+  }
+
+  .glyphEnter,
+  .glyphExit {
+    animation: none !important;
+  }
+}

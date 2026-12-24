@@ -5,7 +5,7 @@ import Home from '../app/page';
 describe('Portfolio Requirements', () => {
   it('TEST A - verifies main content', () => {
     const { container } = render(<Home />);
-    expect(screen.getAllByText(/Muhammed Emir Aydin/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/Muhammed Emir Aydın/i).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/Computer Engineering/i).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/Hit\.AI/i).length).toBeGreaterThan(0);
 

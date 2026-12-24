@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { CopyEmailButton } from "../components/CopyEmailButton";
 import { IntroCurtain } from "../components/IntroCurtain";
-import { CycleText } from "../components/KineticTitle";
+import { CycleText, HeroKineticName } from "../components/KineticTitle";
 import { CursiveBrandMark, Navbar } from "../components/Navbar";
 import { PartnerEmblem } from "../components/PartnerEmblem";
 import { ScrollFlameStage } from "../components/ScrollFlameStage";
@@ -241,18 +241,16 @@ export default function Home() {
             </div>
 
             <div className={styles.heroStageCenter}>
-              <h1 className={styles.heroDisplayHeading}>
-                <span className={styles.lineFind}>
-                  <CycleText text="Muhammed" />
-                </span>{" "}
-                <span className={styles.lineYour}>
-                  <CycleText text="Emir" />
-                </span>{" "}
-                <span className={styles.lineFascinating}>
-                  <CycleText text="Aydın" />
-                </span>
-                <span className="sr-only">Muhammed Emir Aydin</span>
-              </h1>
+              <HeroKineticName
+                words={["Muhammed", "Emir", "Aydın"]}
+                wordClassNames={[
+                  styles.lineFind,
+                  styles.lineYour,
+                  styles.lineFascinating,
+                ]}
+                srText="Muhammed Emir Aydın"
+                headingClassName={styles.heroDisplayHeading}
+              />
 
               <button
                 type="button"

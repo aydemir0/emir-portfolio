@@ -1,5 +1,15 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Lora, Pixelify_Sans } from "next/font/google";
+import {
+  Caveat,
+  Geist,
+  Geist_Mono,
+  Instrument_Serif,
+  Lora,
+  Pixelify_Sans,
+  Space_Mono,
+  Syne,
+  Unbounded,
+} from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "../components/ThemeProvider";
 import { PageTransitionBar } from "../components/PageTransitionBar";
@@ -58,6 +68,47 @@ const pixelify = Pixelify_Sans({
   display: "swap",
 });
 
+const instrumentSerif = Instrument_Serif({
+  variable: "--font-instrument-serif",
+  subsets: ["latin"],
+  style: ["italic"],
+  weight: ["400"],
+  display: "swap",
+  preload: false,
+});
+
+const unbounded = Unbounded({
+  variable: "--font-unbounded",
+  subsets: ["latin"],
+  weight: ["400"],
+  display: "swap",
+  preload: false,
+});
+
+const caveat = Caveat({
+  variable: "--font-caveat",
+  subsets: ["latin"],
+  weight: ["700"],
+  display: "swap",
+  preload: false,
+});
+
+const syne = Syne({
+  variable: "--font-syne",
+  subsets: ["latin"],
+  weight: ["700"],
+  display: "swap",
+  preload: false,
+});
+
+const spaceMono = Space_Mono({
+  variable: "--font-space-mono",
+  subsets: ["latin"],
+  weight: ["400"],
+  display: "swap",
+  preload: false,
+});
+
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: "Muhammed Emir Aydın | AI & Full-Stack Engineer",
@@ -90,7 +141,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} ${loraItalic.variable} ${pixelify.variable} antialiased h-full`}
+      className={`${geistSans.variable} ${geistMono.variable} ${loraItalic.variable} ${pixelify.variable} ${instrumentSerif.variable} ${unbounded.variable} ${caveat.variable} ${syne.variable} ${spaceMono.variable} antialiased h-full`}
       suppressHydrationWarning
     >
       <body className="min-h-full flex flex-col bg-background text-foreground font-sans selection:bg-accent/30 selection:text-foreground">
