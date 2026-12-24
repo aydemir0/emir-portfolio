@@ -5,6 +5,7 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
   useRef,
   useState,
@@ -121,6 +122,19 @@ export function AskEmirProvider({ children }: { children: React.ReactNode }) {
 
   const launcherBtnRef = useRef<HTMLButtonElement | null>(null);
   const lastTriggerRef = useRef<HTMLElement | null>(null);
+  const shouldRestoreFocusRef = useRef(false);
+
+  useEffect(() => {
+    if (!isOpen && shouldRestoreFocusRef.current) {
+      shouldRestoreFocusRef.current = false;
+      const trigger = lastTriggerRef.current;
+      if (trigger && trigger.isConnected && typeof trigger.focus === "function") {
+        trigger.focus();
+      } else {
+        launcherBtnRef.current?.focus();
+      }
+    }
+  }, [isOpen]);
 
   const setLang = useCallback((next: AskEmirLang) => {
     inMemoryLangFallback = next;
@@ -157,15 +171,8 @@ export function AskEmirProvider({ children }: { children: React.ReactNode }) {
   );
 
   const close = useCallback(() => {
+    shouldRestoreFocusRef.current = true;
     setIsOpen(false);
-    const returnTarget = lastTriggerRef.current ?? launcherBtnRef.current;
-    window.setTimeout(() => {
-      if (returnTarget && typeof returnTarget.focus === "function") {
-        returnTarget.focus();
-      } else {
-        launcherBtnRef.current?.focus();
-      }
-    }, 0);
   }, []);
 
   const consumePendingTarget = useCallback(() => {
