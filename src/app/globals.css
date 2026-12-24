@@ -30,6 +30,7 @@
   --studio-btn-border: rgba(17, 18, 21, 0.34);
   --studio-eyebrow: #3851e5;
   --studio-input-bg: #ffffff;
+  --studio-header-scrolled-bg: rgba(242, 242, 238, 0.94);
 }
 
 [data-theme='dark'] {
@@ -60,6 +61,7 @@
   --studio-btn-border: rgba(255, 255, 255, 0.34);
   --studio-eyebrow: #fedc5d;
   --studio-input-bg: #141822;
+  --studio-header-scrolled-bg: rgba(23, 24, 28, 0.94);
 }
 
 @theme inline {
@@ -75,6 +77,16 @@
 
 html {
   scroll-behavior: smooth;
+}
+
+:where(section, article, div)[id] {
+  scroll-margin-top: 5.25rem;
+}
+
+@media (max-width: 768px) {
+  :where(section, article, div)[id] {
+    scroll-margin-top: 4.5rem;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

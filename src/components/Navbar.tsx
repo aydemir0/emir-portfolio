@@ -84,6 +84,7 @@ export function Navbar({
   const [active, setActive] = useState<string>("");
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [darkInk, setDarkInk] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
     if (!isHomePage) return;
@@ -115,7 +116,15 @@ export function Navbar({
     if (!isHomePage) return;
 
     const checkSurface = () => {
+      const nextScrolled = window.scrollY > 24;
+      setScrolled((prev) => (prev === nextScrolled ? prev : nextScrolled));
+
       const isLightTheme = document.documentElement.getAttribute("data-theme") === "light";
+      if (nextScrolled) {
+        setDarkInk(isLightTheme);
+        return;
+      }
+
       const zones = document.querySelectorAll<HTMLElement>("[data-nav-surface]");
       let activeSurface = "adaptive";
 
@@ -186,20 +195,43 @@ export function Navbar({
   return (
     <>
       <header
+        data-scrolled={isHomePage ? (scrolled ? "true" : "false") : undefined}
+        style={
+          isHomePage && scrolled
+            ? {
+                backgroundColor: "var(--studio-header-scrolled-bg)",
+                borderColor: "var(--studio-rule)",
+              }
+            : undefined
+        }
         className={
           isHomePage
-            ? `fixed top-0 inset-x-0 z-50 pointer-events-none transition-colors duration-200 ${inkClass}`
+            ? `fixed top-0 inset-x-0 z-50 transition-[background-color,border-color,color,box-shadow] duration-200 ${
+                scrolled
+                  ? "pointer-events-auto backdrop-blur-md border-b shadow-sm"
+                  : "pointer-events-none bg-transparent border-b border-transparent"
+              } ${inkClass}`
             : "sticky top-0 z-50 w-full backdrop-blur-xl bg-background/90 border-b border-card-border text-foreground"
         }
       >
-        <div className="mx-auto w-full px-6 sm:px-10 h-[5.25rem] flex items-center justify-between">
+        <div
+          className={`mx-auto w-full px-6 sm:px-10 flex items-center justify-between transition-[height] duration-200 ease-out ${
+            isHomePage && scrolled ? "h-[60px] md:h-[68px]" : "h-[5.25rem]"
+          }`}
+        >
           {/* Slanted Hand-Drawn Brush Signature */}
           <Link
             href="/"
             aria-label="Muhammed Emir Aydın — home"
             className="pointer-events-auto inline-flex items-center hover:opacity-80 transition-opacity"
           >
-            <CursiveBrandMark />
+            <CursiveBrandMark
+              className={
+                isHomePage && scrolled
+                  ? "h-8 md:h-9 w-auto transition-[height] duration-200"
+                  : "h-9 w-auto transition-[height] duration-200"
+              }
+            />
           </Link>
 
           {/* Accessible Navigation Landmark (Visually Clean Like Animus) */}
