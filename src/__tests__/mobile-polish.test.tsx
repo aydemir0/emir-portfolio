@@ -85,4 +85,30 @@ describe("Phase 4 — Mobile bottom bar visibility & focus safety", () => {
     expect(strip).toHaveAttribute("data-visible", "false");
     links.forEach((a) => expect(a).toHaveAttribute("tabindex", "-1"));
   });
+
+  it("moves and traps keyboard Tab focus inside mobile menu and contact dialog", () => {
+    render(<Home />);
+
+    const menuBtn = screen.getByRole("button", { name: /Toggle navigation menu/i });
+    fireEvent.click(menuBtn);
+
+    const mobileNav = screen.getByRole("navigation", { name: /Mobile navigation/i });
+    expect(mobileNav.contains(document.activeElement)).toBe(true);
+
+    // Tabbing from last focusable item inside drawer wraps to first item inside drawer
+    const focusables = mobileNav.querySelectorAll<HTMLElement>("a[href], button");
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    last.focus();
+    fireEvent.keyDown(document, { key: "Tab" });
+    expect(document.activeElement).toBe(first);
+
+    fireEvent.keyDown(window, { key: "Escape" });
+
+    // Contact dialog focus trap
+    const workWithMe = screen.getByRole("button", { name: /Work With Me/i });
+    fireEvent.click(workWithMe);
+    const dialog = screen.getByRole("dialog", { name: /Get in touch/i });
+    expect(dialog.contains(document.activeElement)).toBe(true);
+  });
 });

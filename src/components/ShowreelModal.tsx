@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useFocusTrap } from "../lib/useFocusTrap";
 import { StudioLiveReel, type ReelVariant } from "./StudioLiveReel";
 
 interface ReelChapter {
@@ -58,6 +59,9 @@ const CHAPTERS: ReelChapter[] = [
 export default function ShowreelModal({ onClose }: { onClose: () => void }) {
   const [idx, setIdx] = useState(0);
   const [paused, setPaused] = useState(false);
+  const dialogRef = useRef<HTMLDivElement>(null);
+
+  useFocusTrap(true, dialogRef);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -87,6 +91,7 @@ export default function ShowreelModal({ onClose }: { onClose: () => void }) {
       }}
     >
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-label="Muhammed Emir Aydın Studio Showreel"

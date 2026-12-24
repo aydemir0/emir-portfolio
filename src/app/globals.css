@@ -83,6 +83,11 @@ html {
   scroll-margin-top: 5.25rem;
 }
 
+:where(a, button, input, textarea, select, [tabindex]):focus-visible {
+  outline: 2px solid var(--studio-eyebrow);
+  outline-offset: 2px;
+}
+
 @media (max-width: 768px) {
   :where(section, article, div)[id] {
     scroll-margin-top: 4.5rem;

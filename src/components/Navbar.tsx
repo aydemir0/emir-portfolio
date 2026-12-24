@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useFocusTrap } from "../lib/useFocusTrap";
 import { ThemeToggle } from "./ThemeToggle";
 
 const SECTIONS = ["work", "experience", "skills-map", "beyond", "about", "contact"];
@@ -87,6 +88,9 @@ export function Navbar({
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [darkInk, setDarkInk] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const drawerRef = useRef<HTMLElement>(null);
+
+  useFocusTrap(drawerOpen, drawerRef);
 
   useEffect(() => {
     if (!isHomePage) return;
@@ -240,13 +244,14 @@ export function Navbar({
             />
           </Link>
 
-          {/* Accessible Navigation Landmark (Visually Clean Like Animus) */}
-          <nav aria-label="Main navigation" className="sr-only">
+          {/* Accessible Navigation Landmark (Visually Clean Unless Focused via Keyboard) */}
+          <nav aria-label="Main navigation" className="pointer-events-none flex items-center">
             {SECTIONS.map((s) => (
               <Link
                 key={s}
                 href={getSectionHref(s)}
                 aria-current={active === s ? "page" : undefined}
+                className="sr-only focus:not-sr-only focus:pointer-events-auto focus:px-3 focus:py-1.5 focus:rounded focus:bg-[#fedc5d] focus:text-[#111215] focus:font-mono focus:text-xs focus:font-semibold"
               >
                 {SECTION_LABELS[s]}
               </Link>
@@ -317,6 +322,7 @@ export function Navbar({
             className="absolute inset-0 bg-black/40 backdrop-blur-[1px]"
           />
           <nav
+            ref={drawerRef}
             id="mobile-nav-drawer"
             aria-label="Mobile navigation"
             className="fixed inset-2 sm:left-auto sm:right-5 sm:top-3.5 sm:bottom-3.5 sm:w-[430px] rounded-[4px] bg-[#3851e5] text-white px-7 py-6 flex flex-col justify-between shadow-2xl overflow-y-auto"

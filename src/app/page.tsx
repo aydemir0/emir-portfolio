@@ -16,6 +16,7 @@ import { WobbleLinesCanvas } from "../components/WobbleLinesCanvas";
 import { community } from "../data/community";
 import { experience } from "../data/experience";
 import { profile } from "../data/profile";
+import { useFocusTrap } from "../lib/useFocusTrap";
 import styles from "./page.module.css";
 
 const ContactForm = dynamic(() => import("../components/ContactForm"));
@@ -184,6 +185,9 @@ export default function Home() {
 
   const heroCtasRef = useRef<HTMLDivElement>(null);
   const footerContactRef = useRef<HTMLElement>(null);
+  const contactDialogRef = useRef<HTMLDivElement>(null);
+
+  useFocusTrap(contactOpen, contactDialogRef);
 
   const [workRailRef, workDragging, workProgress, scrollWork, scrubWork, workRailProps] =
     useDraggableRail();
@@ -945,6 +949,7 @@ export default function Home() {
           }}
         >
           <div
+            ref={contactDialogRef}
             role="dialog"
             aria-modal="true"
             aria-label="Get in touch with Muhammed Emir Aydın"
