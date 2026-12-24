@@ -323,9 +323,9 @@ export default function Home() {
               <button
                 type="button"
                 onClick={() => setReelOpen(true)}
-                data-cursor="PLAY REEL"
+                data-cursor="VIEW HIGHLIGHTS"
                 className={styles.heroVideoWrap}
-                aria-label="Play studio work showreel"
+                aria-label="View Highlights"
               >
                 <div className={styles.showreelBackdrop} aria-hidden="true" />
                 <Image
@@ -333,33 +333,33 @@ export default function Home() {
                   alt="Portrait of Muhammed Emir Aydın"
                   fill
                   priority
-                  sizes="(max-width: 768px) 78vw, 50vw"
+                  sizes="(max-width: 768px) 56vw, 50vw"
                   className={styles.heroPortraitImg}
                 />
                 <div className={styles.heroLiveCanvasOverlay} aria-hidden="true">
                   <StudioLiveReel variant="hero-overlay" />
                 </div>
                 <div className={styles.reelPlayOverlay} aria-hidden="true">
-                  <span>► PLAY REEL</span>
+                  <span>► View Highlights</span>
                 </div>
               </button>
             </div>
 
             <p className={styles.heroCenterTagline}>
-              I design, build, and ship systems that work beyond the demo.
+              Software &amp; AI Engineer focused on LLM systems, evaluation, and developer tooling. Open to 2027 internships and new-grad roles.
             </p>
           </div>
 
           <div className={styles.homeHeaderLower}>
             <div ref={heroCtasRef} className={styles.heroDualCtas}>
-              <AnimusBtn href="#work">See Our Work</AnimusBtn>
+              <AnimusBtn href="#work">View My Work</AnimusBtn>
               <AnimusBtn onClick={() => setContactOpen(true)} bracketOnly>
                 Work With Me
               </AnimusBtn>
             </div>
 
             <div className={styles.heroBottomTagline}>
-              <p>AI &amp; Full-Stack Engineering Studio</p>
+              <p>AI &amp; Full-Stack Engineer</p>
               <p>4th-Year Computer Engineering · Founder at Nef Ajans</p>
             </div>
 
@@ -601,8 +601,8 @@ export default function Home() {
             <div id="skills" className={styles.sectionPad}>
               <p className={styles.monolithEyebrow}>02 / Capabilities &amp; Flagship Proof</p>
               <h2 className={styles.displayH2}>
-                <CycleText text="Built for high-stakes, complex industries" animate={false} />
-                <span className="sr-only">Built for high-stakes, complex industries</span>
+                <CycleText text="What I build, and how I verify it" animate={false} />
+                <span className="sr-only">What I build, and how I verify it</span>
               </h2>
 
               {/* Row 01: Hit.AI Flagship */}
@@ -720,7 +720,7 @@ export default function Home() {
             ========================================================= */}
         <section id="about" data-nav-surface="adaptive" className={styles.homeAbout}>
           <div className={styles.sectionPad}>
-            <p className={styles.microUpper}>04 / About &amp; Philosophy</p>
+            <p className={styles.microUpper}>03 / About &amp; Philosophy</p>
             <h2 className={styles.displayH2}>
               <CycleText text="It takes curiosity to move systems" animate={false} />
               <span className="sr-only">It takes curiosity to move systems</span>
@@ -796,7 +796,7 @@ export default function Home() {
           <div className={styles.sectionPad}>
             <div className={styles.expHeaderSplit}>
               <div>
-                <p className={styles.microUpper}>05 / Experience &amp; Internships</p>
+                <p className={styles.microUpper}>04 / Experience &amp; Internships</p>
                 <h2 className={styles.partnershipsHeading}>
                   Venture &amp; Engineering Internships
                 </h2>

@@ -16,7 +16,11 @@ describe('Portfolio Requirements', () => {
 
   it('TEST G - verifies hero role text from reviewer feedback', () => {
     render(<Home />);
-    expect(screen.getAllByText(/I design, build, and ship systems that work beyond the demo/i).length).toBeGreaterThan(0);
+    expect(
+      screen.getAllByText(
+        /Software & AI Engineer focused on LLM systems, evaluation, and developer tooling\. Open to 2027 internships and new-grad roles\./i
+      ).length
+    ).toBeGreaterThan(0);
   });
 
   it('TEST B - verifies required links exist', () => {

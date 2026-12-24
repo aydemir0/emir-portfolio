@@ -122,7 +122,7 @@ describe('Portfolio Polish & Accessibility Upgrades', () => {
     const { container } = render(<Home />);
     expect(container.querySelectorAll('iframe')).toHaveLength(0);
 
-    const playBtn = screen.getByRole('button', { name: /Play studio work showreel/i });
+    const playBtn = screen.getByRole('button', { name: /View Highlights/i });
     fireEvent.click(playBtn);
     const dialog = await screen.findByRole('dialog', { name: /Studio Showreel/i }, { timeout: 10000 });
     expect(dialog).toBeInTheDocument();
