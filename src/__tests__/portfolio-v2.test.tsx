@@ -55,7 +55,11 @@ describe('Portfolio V2 Requirements', () => {
 
   it('TEST 9 — FlyRank integrity', () => {
     render(<Home />);
-    expect(screen.getAllByText(/Completed capstone project — AI Fluency certification awarded/i).length).toBeGreaterThan(0);
+    expect(
+      screen.getAllByText(
+        /Completed two internship tracks: Front-end AI Engineering and AI Fluency/i
+      ).length
+    ).toBeGreaterThan(0);
     expect(screen.queryByText(/In progress/i)).toBeNull();
     expect(screen.queryByText(/badge will be added after capstone approval/i)).toBeNull();
   });

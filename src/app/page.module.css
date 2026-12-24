@@ -712,7 +712,7 @@
 
 .archiveCardsTwoCol {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
   gap: 1.25rem;
 }
 
@@ -1188,6 +1188,69 @@
   font-size: 0.8125rem;
   font-weight: 600;
   color: var(--studio-eyebrow);
+}
+
+.expCertBlock {
+  margin-top: 0.65rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.expCertList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.expCertItem {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem 0.75rem;
+}
+
+.expCertLink {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--studio-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.expCertLink:hover {
+  color: var(--studio-eyebrow);
+}
+
+.expCertId {
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.75rem;
+  color: var(--studio-muted);
+}
+
+.expVerifyLink {
+  min-height: 44px;
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--studio-eyebrow);
+  text-decoration: none;
+}
+
+.expVerifyLink:hover {
+  text-decoration: underline;
 }
 
 /* =========================================================

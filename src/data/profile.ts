@@ -58,7 +58,7 @@ export const profile = {
   learning: [
     {
       name: "Anthropic Academy",
-      detail: "AI Fluency training",
+      detail: "AI Fluency for Builders",
       status: "Completed",
     },
     {
@@ -84,7 +84,11 @@ export const profile = {
       "Eastern Anatolia Regional Trivia Competition — 3rd Place",
       "Eastern Anatolia Article Writing Competition — 52nd Place",
     ],
-    languages: ["Turkish — Native", "English — B2", "German — A2"],
+    languages: [
+      "Turkish (native)",
+      "English (technical reading and writing)",
+      "German (basic)",
+    ],
     interests: ["sci-fi", "retro console games", "skiing", "design", "language learning"],
     sports: ["volleyball", "handball", "badminton", "skiing"],
   },

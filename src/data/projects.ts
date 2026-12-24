@@ -41,7 +41,7 @@ export const projects: FeaturedProject[] = [
   {
     title: "Codex Engineering Kit",
     subtitle: "Open-Source AI Engineering Toolkit",
-    status: "v0.1 Preview",
+    status: "v1.1.0-beta.3 (Windows beta)",
     stack: ["PowerShell", "AI Workflows", "Eval Harness", "Verification"],
     description:
       "Public engineering toolkit for inspectable planning, architecture roles, executable verification loops, evals, and release readiness.",
@@ -65,17 +65,6 @@ export const projects: FeaturedProject[] = [
     categories: ["Game", "AI"],
   },
   {
-    title: "Campus Social & Youth Network",
-    subtitle: "Mobile Application",
-    status: "Project",
-    stack: ["Flutter", "Firebase"],
-    description:
-      "Campus-focused social mobile application for university students — event discovery, community feeds, and student network features.",
-    links: [],
-    level: 2,
-    categories: ["Mobile"],
-  },
-  {
     slug: "emirs-galaxy",
     title: "Emir's Galaxy",
     subtitle: "Interactive 3D Portfolio Experiment",
@@ -93,6 +82,17 @@ export const projects: FeaturedProject[] = [
   },
 
   // Level 3 — Archive
+  {
+    title: "Campus Social",
+    subtitle: "Mobile Application",
+    status: "Prototype, not released",
+    stack: ["Flutter", "Firebase"],
+    description:
+      "Flutter and Firebase mobile app for university students, with posts, follows, comments, events, stories and chat.",
+    links: [],
+    level: 3,
+    categories: ["Mobile"],
+  },
   {
     title: "Kinetic Energy Conversion System",
     subtitle: "Hardware / IoT Project",

@@ -285,6 +285,56 @@ export default function RecruiterPage() {
                     <li key={i}>{pt}</li>
                   ))}
                 </ul>
+                {exp.note && (
+                  <p
+                    className="mt-3 pt-3 border-t text-xs font-semibold print:border-gray-300 print:text-black"
+                    style={{
+                      borderColor: "var(--studio-rule)",
+                      color: "var(--studio-eyebrow)",
+                    }}
+                  >
+                    {exp.note}
+                  </p>
+                )}
+                {exp.certificates && exp.certificates.length > 0 && (
+                  <div className="mt-2 space-y-1 text-xs">
+                    {exp.certificates.map((cert) => (
+                      <div
+                        key={cert.id}
+                        className="flex flex-wrap items-center justify-between gap-2"
+                      >
+                        <a
+                          href={cert.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="min-h-[44px] inline-flex items-center font-medium underline underline-offset-2 hover:opacity-85 print:min-h-0 print:text-black"
+                          style={{ color: "var(--studio-ink)" }}
+                        >
+                          {cert.track} (PDF) ↗
+                        </a>
+                        <code
+                          className="font-mono text-xs print:text-gray-700"
+                          style={{ color: "var(--studio-muted)" }}
+                        >
+                          {cert.id}
+                        </code>
+                      </div>
+                    ))}
+                    {exp.verifyUrl && (
+                      <div className="print:hidden">
+                        <a
+                          href={exp.verifyUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="min-h-[44px] inline-flex items-center font-mono text-xs font-semibold uppercase tracking-[0.06em] hover:underline"
+                          style={{ color: "var(--studio-eyebrow)" }}
+                        >
+                          Verify ↗
+                        </a>
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
             ))}
           </div>

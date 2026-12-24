@@ -1,5 +1,11 @@
 // Experience — professional, venture, and internship history (strictly separated from built projects)
 
+export interface ExperienceCertificate {
+  track: string;
+  id: string;
+  href: string;
+}
+
 export interface ExperienceEntry {
   company: string;
   kind: "Founder / Venture" | "Engineering Internship" | "AI Engineering Program" | "ICT Internship";
@@ -8,6 +14,8 @@ export interface ExperienceEntry {
   date: string;
   points: string[];
   note?: string;
+  certificates?: ExperienceCertificate[];
+  verifyUrl?: string;
 }
 
 export const experience: ExperienceEntry[] = [
@@ -38,12 +46,25 @@ export const experience: ExperienceEntry[] = [
     company: "FlyRank",
     kind: "AI Engineering Program",
     role: "AI & Frontend Engineering",
-    date: "2026",
+    date: "Jul – Aug 2026",
     points: [
       "Applied AI fluency and structured AI engineering workflows in production tasks",
       "Frontend AI capability integration, streaming interface design, and prompt evaluation",
     ],
-    note: "Completed capstone project — AI Fluency certification awarded",
+    note: "Completed two internship tracks: Front-end AI Engineering and AI Fluency",
+    certificates: [
+      {
+        track: "Front-end AI Engineering",
+        id: "FR-D11-E912C-7156A",
+        href: "/certificates/flyrank-front-end-ai-engineering.pdf",
+      },
+      {
+        track: "AI Fluency",
+        id: "FR-D11-F06A3-057E8",
+        href: "/certificates/flyrank-ai-fluency.pdf",
+      },
+    ],
+    verifyUrl: "https://internship.flyrank.ai/verify",
   },
   {
     company: "Ditravo",

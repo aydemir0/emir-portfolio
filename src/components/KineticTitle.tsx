@@ -557,7 +557,7 @@ function initialGlyphFont(ch: string, idx: number): GlyphFont {
 export function CycleText({
   text,
   className = "",
-  animate = false,
+  animate = true,
 }: {
   text: string;
   className?: string;

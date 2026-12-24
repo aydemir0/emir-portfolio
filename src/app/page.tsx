@@ -536,16 +536,6 @@ export default function Home() {
                   </a>
                 </h3>
               </article>
-
-              {/* 05: Campus Social */}
-              <article className={styles.railCard} data-cursor="DRAG">
-                <div className={styles.railMedia}>
-                  <div className={styles.railCanvasWrap}>
-                    <StudioLiveReel variant="campus" />
-                  </div>
-                </div>
-                <h3 className={styles.railCleanTitle}>Campus Social</h3>
-              </article>
             </div>
           </div>
 
@@ -565,10 +555,20 @@ export default function Home() {
             <div className={styles.projectArchiveStrip}>
               <div className={styles.archiveHeaderCol}>
                 <span className={styles.archiveLabel}>ENGINEERING ARCHIVE</span>
-                <p>Additional hardware &amp; desktop software builds</p>
+                <p>Additional mobile, hardware &amp; desktop software builds</p>
               </div>
 
               <div className={styles.archiveCardsTwoCol}>
+                <article className={styles.archiveProjectItem}>
+                  <div className={styles.archiveItemTop}>
+                    <h3>Campus Social</h3>
+                    <span>Flutter · Firebase · Prototype, not released</span>
+                  </div>
+                  <p>
+                    Flutter and Firebase mobile app for university students, with posts, follows, comments, events, stories and chat.
+                  </p>
+                </article>
+
                 <article className={styles.archiveProjectItem}>
                   <div className={styles.archiveItemTop}>
                     <h3>Kinetic Energy Conversion System</h3>
@@ -837,6 +837,35 @@ export default function Home() {
                     </ul>
                     {exp.note && (
                       <small className={styles.partnerVerified}>{exp.note}</small>
+                    )}
+                    {exp.certificates && exp.certificates.length > 0 && (
+                      <div className={styles.expCertBlock}>
+                        <ul className={styles.expCertList}>
+                          {exp.certificates.map((cert) => (
+                            <li key={cert.id} className={styles.expCertItem}>
+                              <a
+                                href={cert.href}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className={styles.expCertLink}
+                              >
+                                {cert.track} (PDF) ↗
+                              </a>
+                              <code className={styles.expCertId}>{cert.id}</code>
+                            </li>
+                          ))}
+                        </ul>
+                        {exp.verifyUrl && (
+                          <a
+                            href={exp.verifyUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className={styles.expVerifyLink}
+                          >
+                            Verify ↗
+                          </a>
+                        )}
+                      </div>
                     )}
                   </div>
                 </article>

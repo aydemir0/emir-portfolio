@@ -63,7 +63,11 @@ describe('V2.1 Homepage & Core', () => {
 
   it('TEST 16 - FlyRank is completed', () => {
     render(<Home />);
-    expect(screen.getAllByText(/Completed capstone project/i).length).toBeGreaterThan(0);
+    expect(
+      screen.getAllByText(
+        /Completed two internship tracks: Front-end AI Engineering and AI Fluency/i
+      ).length
+    ).toBeGreaterThan(0);
     expect(screen.queryByText(/In progress/i)).toBeNull();
   });
 });
