@@ -46,6 +46,38 @@ describe('Contact Route API', () => {
     expect(sendMock.mock.calls[0][0].to).toBe('test@example.com');
   });
 
+  test('ask-emir source changes only the subject; unknown sources are ignored', async () => {
+    sendMock.mockResolvedValue({ data: { id: 'test_id' } });
+    const base = { name: 'John Doe', email: 'john@example.com', message: 'Hello' };
+
+    await POST(createRequest({ ...base, source: 'ask-emir' }));
+    await POST(createRequest({ ...base, source: 'something-else' }));
+
+    expect(sendMock.mock.calls[0][0].subject).toBe('Ask Emir: message from John Doe');
+    expect(sendMock.mock.calls[1][0].subject).toBe('Portfolio contact from John Doe');
+  });
+
+  test('line breaks in the name never reach the subject', async () => {
+    sendMock.mockResolvedValue({ data: { id: 'test_id' } });
+    await POST(createRequest({
+      name: 'John\r\nBcc: someone@example.com',
+      email: 'john@example.com',
+      message: 'Hello',
+      source: 'ask-emir',
+    }));
+    expect(sendMock.mock.calls[0][0].subject).toBe(
+      'Ask Emir: message from John Bcc: someone@example.com'
+    );
+  });
+
+  test('honeypot also protects ask-emir messages', async () => {
+    const res = await POST(createRequest({
+      name: 'Bot', email: 'bot@example.com', message: 'Spam', website: 'x', source: 'ask-emir',
+    }));
+    expect(res.status).toBe(200);
+    expect(sendMock).not.toHaveBeenCalled();
+  });
+
   test('4: missing name returns 400', async () => {
     const req = createRequest({
       name: '',

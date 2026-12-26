@@ -25,6 +25,11 @@ export async function POST(request: Request) {
     const message = typeof body.message === 'string' ? body.message.trim() : '';
     const website = typeof body.website === 'string' ? body.website.trim() : '';
 
+    // Only one known source is accepted; anything else is ignored.
+    const source = body.source === 'ask-emir' ? 'ask-emir' : undefined;
+    // A subject is a single header line, so line breaks and control characters are removed.
+    const subjectName = name.replace(/[\u0000-\u001f\u007f\u2028\u2029]+/g, ' ').trim();
+
     // Honeypot check
     if (website !== '') {
       // Neutral success response to fool bots
@@ -51,7 +56,10 @@ export async function POST(request: Request) {
       from: 'Muhammed Emir Aydin <contact@muhammed-emir-aydin.is-a.dev>',
       to: CONTACT_TO_EMAIL,
       replyTo: email,
-      subject: `Portfolio contact from ${name}`,
+      subject:
+        source === 'ask-emir'
+          ? `Ask Emir: message from ${subjectName}`
+          : `Portfolio contact from ${subjectName}`,
       text: `Name: ${name}\nEmail: ${email}\n\nMessage:\n${message}`,
     });
 

@@ -49,7 +49,7 @@ describe("Ask Emir — Phase 2 Panel, Privacy & Teaser", () => {
     expect(screen.getByText(secretQuery)).toBeInTheDocument();
     expect(
       screen.getByText(
-        /I haven't written an answer to that yet\. Want to ask me directly\?/i
+        /I don't have a ready answer for that/i
       )
     ).toBeInTheDocument();
 
@@ -79,7 +79,7 @@ describe("Ask Emir — Phase 2 Panel, Privacy & Teaser", () => {
 
     expect(screen.queryByText(secretQuery)).toBeNull();
     expect(
-      screen.getByText("Question without an answer yet")
+      screen.getByText("A question I haven't answered yet")
     ).toBeInTheDocument();
   });
 
@@ -101,14 +101,16 @@ describe("Ask Emir — Phase 2 Panel, Privacy & Teaser", () => {
 
     render(<Wrapper />);
 
-    // Pick "I'm an engineer" -> opens benchmark
-    fireEvent.click(screen.getByRole("button", { name: /I'm an engineer/i }));
+    fireEvent.click(screen.getByRole("button", { name: /I'm a developer too/i }));
+    // The visitor sees exactly what they chose, right away
+    expect(screen.getByText("I'm a developer too")).toBeInTheDocument();
     act(() => {
-      vi.advanceTimersByTime(300);
+      vi.advanceTimersByTime(400);
     });
-
+    // ...and a reply to that choice, not an answer to something they never asked
+    expect(screen.getByText(/Nice to meet a fellow developer/i)).toBeInTheDocument();
     expect(
-      screen.getByText(/45 runs in total\. Two passed 15 of 15/i)
+      screen.getByRole("button", { name: /Which technologies do you use/i })
     ).toBeInTheDocument();
 
     // Type something into search without submitting
@@ -120,7 +122,7 @@ describe("Ask Emir — Phase 2 Panel, Privacy & Teaser", () => {
 
     // Conversation re-rendered in Turkish
     expect(
-      screen.getByText(/toplam 45 çalıştırmada karşılaştırdım/i)
+      screen.getByText(/Meslektaş görmek güzel/i)
     ).toBeInTheDocument();
     // Visitor's typed text was NOT overwritten
     expect(input.value).toBe("My Untranslated Draft");

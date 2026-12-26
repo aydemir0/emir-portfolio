@@ -205,14 +205,16 @@ export default function Home() {
       reelOpen,
       navDrawerOpen,
       homeStripVisible: showMobileBar,
+      footerVisible,
     });
-  }, [contactOpen, reelOpen, navDrawerOpen, showMobileBar, syncOverlays]);
+  }, [contactOpen, reelOpen, navDrawerOpen, showMobileBar, footerVisible, syncOverlays]);
 
   useEffect(() => {
     return () => {
       syncOverlays({
         isHomePage: false,
         homeStripVisible: false,
+        footerVisible: false,
         contactOpen: false,
         reelOpen: false,
       });
@@ -1065,7 +1067,7 @@ export default function Home() {
           onClick={(e) => openAskEmir(undefined, e.currentTarget)}
           className={styles.mobileAskBtn}
         >
-          {askLang === "tr" ? "Sor" : "Ask"}
+          {askLang === "tr" ? "Bana sor" : "Ask me"}
         </button>
       </div>
     </div>

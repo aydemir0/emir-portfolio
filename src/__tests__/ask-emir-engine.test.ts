@@ -29,8 +29,21 @@ describe("Ask Emir — Pure Engine", () => {
     }
   });
 
+  it("understands questions typed the way people write them", () => {
+    const top = (q: string) => searchEntries(q, ASK_EMIR_ENTRIES)[0]?.id;
+    expect(top("kaç yaşındasın")).toBe("age");
+    expect(top("sen nerede okuyorsun")).toBe("studies");
+    expect(top("hangi okul")).toBe("studies");
+    expect(top("where do you study?")).toBe("studies");
+    expect(top("How old are you")).toBe("age");
+    expect(top("cv")).toBe("cv");
+    expect(top("staj")).toBeDefined();
+    expect(top("hobilerin neler")).toBe("hobbies");
+    expect(top("nasıl ulaşabilirim")).toBe("contact");
+  });
+
   it("matches Turkish diacritics (ş/s, ğ/g, ü/u, ö/o, ç/c) and returns empty array on no match", () => {
-    const withChars = searchEntries("endüstriyel öğrenci", ASK_EMIR_ENTRIES);
+    const withChars = searchEntries("endüstriyel zürafa", ASK_EMIR_ENTRIES);
     const asciiOnly = searchEntries("endustriyel", ASK_EMIR_ENTRIES);
     expect(asciiOnly.map((e) => e.id)).toContain("sba");
     expect(withChars).toEqual([]);
@@ -42,7 +55,7 @@ describe("Ask Emir — Pure Engine", () => {
     expect(unanswerable).toEqual([]);
   });
 
-  it("returns non-repeating follow-ups with cross-category hooks and never dead-ends across all questions", () => {
+  it("returns non-repeating follow-ups with featured questions from other categories and never dead-ends across all questions", () => {
     const published = ASK_EMIR_ENTRIES.filter((e) => e.status === "published");
     const asked = new Set<string>();
     let current = published[0].id;
@@ -146,8 +159,8 @@ describe("Ask Emir — Pure Engine", () => {
   it("maps section IDs to expected curiosity teasers", () => {
     expect(resolveTeaserForSection(null).target).toBe("greeting");
     expect(resolveTeaserForSection("hero").target).toBe("greeting");
-    expect(resolveTeaserForSection("work").target).toBe("benchmark");
-    expect(resolveTeaserForSection("skills-map").target).toBe("guard-limit");
-    expect(resolveTeaserForSection("experience").target).toBe("sba");
+    expect(resolveTeaserForSection("work").target).toBe("best-project");
+    expect(resolveTeaserForSection("skills-map").target).toBe("strengths");
+    expect(resolveTeaserForSection("experience").target).toBe("experience");
   });
 });

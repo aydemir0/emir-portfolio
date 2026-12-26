@@ -74,6 +74,7 @@ export function Launcher({
   isOpen,
   overlayBlocked,
   hideRoundOnMobile,
+  compactOnMobile,
   buttonRef,
   onOpen,
   onPrefetch,
@@ -82,6 +83,7 @@ export function Launcher({
   isOpen: boolean;
   overlayBlocked: boolean;
   hideRoundOnMobile: boolean;
+  compactOnMobile: boolean;
   buttonRef: RefObject<HTMLButtonElement | null>;
   onOpen: (target?: TeaserTarget) => void;
   onPrefetch?: () => void;
@@ -138,6 +140,7 @@ export function Launcher({
   }
 
   const label = lang === "tr" ? "Emir'e Sor" : "Ask Emir";
+  const hint = lang === "tr" ? "Merak ettiğini sor" : "Quick answers about me";
   const dismissLabel =
     lang === "tr" ? "Öneriyi kapat" : "Dismiss suggestion";
 
@@ -185,8 +188,8 @@ export function Launcher({
       <button
         ref={buttonRef}
         type="button"
-        aria-label={label}
-        title={label}
+        lang={lang}
+        aria-label={`${label}: ${hint}`}
         data-testid="ask-emir-launcher"
         onMouseEnter={onPrefetch}
         onFocus={onPrefetch}
@@ -197,9 +200,13 @@ export function Launcher({
         }}
         className={`${styles.launcherBtn} ${
           hideRoundOnMobile ? styles.launcherHiddenMobile : ""
-        }`}
+        } ${compactOnMobile ? styles.launcherCompactMobile : ""}`}
       >
         <SignatureEMark className={styles.launcherIcon} />
+        <span className={styles.launcherText}>
+          <span className={styles.launcherLabel}>{label}</span>
+          <span className={styles.launcherHint}>{hint}</span>
+        </span>
       </button>
     </div>
   );

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { sendContactMessage } from '../lib/sendContactMessage';
 
 export default function ContactForm() {
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
@@ -27,25 +28,19 @@ export default function ContactForm() {
     setStatus('submitting');
     setErrorMessage('');
 
-    try {
-      const response = await fetch('/api/contact', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData),
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.error || 'Something went wrong.');
-      }
-
+    const result = await sendContactMessage(formData);
+    if (result.ok) {
       setStatus('success');
       setFormData({ name: '', email: '', message: '', website: '' });
-    } catch (error) {
-      setStatus('error');
-      setErrorMessage(error instanceof Error ? error.message : 'Failed to send message. Please try again.');
+      return;
     }
+
+    setStatus('error');
+    setErrorMessage(
+      result.reason === 'rate-limit'
+        ? 'Too many messages in a short time. Please wait a minute and try again.'
+        : result.message || 'Failed to send message. Please try again.'
+    );
   };
 
   return (

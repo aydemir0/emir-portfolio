@@ -5,35 +5,56 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ASK_EMIR_ENTRIES,
-  ASK_EMIR_OPENING,
+  ASK_EMIR_GREETING,
   CATEGORY_LABELS,
   CATEGORY_ORDER,
   ENTRY_BY_ID,
+  OPENING_PATHS,
+  PATH_BY_ID,
+  ROLE_BY_ID,
+  ROLE_PROFILES,
   type Action,
-  type ComposeIntent,
   type Entry,
+  type OpeningPathId,
+  type RoleId,
 } from "../../data/ask-emir";
-import { profile } from "../../data/profile";
 import {
+  INITIAL_INVITE_STATE,
+  dismissInvite,
+  evaluateInvite,
   getFollowUpSuggestions,
   searchEntries,
+  type InviteTrackerState,
   type TeaserTarget,
 } from "../../lib/ask-emir/engine";
 import { useFocusTrap } from "../../lib/useFocusTrap";
 import type { AskEmirLang } from "./AskEmirProvider";
+import { Composer, type ComposeRequest } from "./Composer";
 import { SignatureEMark } from "./Launcher";
+import { RoleMatch } from "./RoleMatch";
 import styles from "./AskEmir.module.css";
 
 const PROGRESS_STORAGE_KEY = "ask-emir-progress";
 
+type InviteKind = "turn-around" | "direct-contact";
+
 export type PersistedTurn =
-  | { id: string; kind: "entry"; entryId: string; priorityNext?: string[] }
+  | { id: string; kind: "entry"; entryId: string; invite?: InviteKind }
+  | { id: string; kind: "path"; pathId: OpeningPathId }
+  | { id: string; kind: "role"; roleId: RoleId }
   | { id: string; kind: "no-match" };
 
 interface PersistedProgress {
   turns: PersistedTurn[];
   askedIds: string[];
+  invites: InviteTrackerState;
 }
+
+const EMPTY_PROGRESS: PersistedProgress = {
+  turns: [],
+  askedIds: [],
+  invites: INITIAL_INVITE_STATE,
+};
 
 /**
  * In-memory map of visitor-typed search text keyed by turn ID.
@@ -46,40 +67,58 @@ export function clearInMemoryAskEmirQueriesForTest(): void {
   inMemoryNoMatchQueries.clear();
 }
 
+function readInvites(value: unknown): InviteTrackerState {
+  if (!value || typeof value !== "object") return INITIAL_INVITE_STATE;
+  const v = value as Partial<InviteTrackerState>;
+  return {
+    answeredCount: typeof v.answeredCount === "number" ? v.answeredCount : 0,
+    unpromptedShown: typeof v.unpromptedShown === "number" ? v.unpromptedShown : 0,
+    lastTurnHadInvite: v.lastTurnHadInvite === true,
+    dismissedAtAnsweredCount:
+      typeof v.dismissedAtAnsweredCount === "number"
+        ? v.dismissedAtAnsweredCount
+        : null,
+  };
+}
+
 function loadPersistedProgress(): PersistedProgress {
   try {
     const raw = sessionStorage.getItem(PROGRESS_STORAGE_KEY);
-    if (!raw) return { turns: [], askedIds: [] };
-    const parsed = JSON.parse(raw) as Partial<PersistedProgress>;
-    const rawTurns = Array.isArray(parsed.turns) ? parsed.turns : [];
-    const safeTurns: PersistedTurn[] = [];
+    if (!raw) return EMPTY_PROGRESS;
+    const parsed = JSON.parse(raw) as {
+      turns?: unknown;
+      askedIds?: unknown;
+      invites?: unknown;
+    };
+    const turns: PersistedTurn[] = [];
 
-    for (const t of rawTurns) {
-      if (!t || typeof t !== "object" || typeof t.id !== "string") continue;
-      if (t.kind === "entry" && typeof t.entryId === "string" && ENTRY_BY_ID[t.entryId]) {
-        safeTurns.push({
-          id: t.id,
-          kind: "entry",
-          entryId: t.entryId,
-          priorityNext: Array.isArray(t.priorityNext)
-            ? t.priorityNext.filter((x): x is string => typeof x === "string")
-            : undefined,
-        });
-      } else if (t.kind === "no-match") {
-        // Strictly store/restore without any rawQuery field
-        safeTurns.push({ id: t.id, kind: "no-match" });
+    for (const item of Array.isArray(parsed.turns) ? parsed.turns : []) {
+      if (!item || typeof item !== "object") continue;
+      const v = item as Record<string, unknown>;
+      if (typeof v.id !== "string") continue;
+      if (v.kind === "entry" && typeof v.entryId === "string" && ENTRY_BY_ID[v.entryId]) {
+        const invite =
+          v.invite === "turn-around" || v.invite === "direct-contact"
+            ? v.invite
+            : undefined;
+        turns.push({ id: v.id, kind: "entry", entryId: v.entryId, invite });
+      } else if (v.kind === "path" && typeof v.pathId === "string" && PATH_BY_ID[v.pathId]) {
+        turns.push({ id: v.id, kind: "path", pathId: PATH_BY_ID[v.pathId].id });
+      } else if (v.kind === "role" && typeof v.roleId === "string" && ROLE_BY_ID[v.roleId]) {
+        turns.push({ id: v.id, kind: "role", roleId: ROLE_BY_ID[v.roleId].id });
+      } else if (v.kind === "no-match") {
+        // Restored without the visitor's text, which is never stored.
+        turns.push({ id: v.id, kind: "no-match" });
       }
     }
 
-    const askedIds = Array.isArray(parsed.askedIds)
-      ? parsed.askedIds.filter(
-          (id): id is string => typeof id === "string" && Boolean(ENTRY_BY_ID[id])
-        )
-      : [];
+    const askedIds = (Array.isArray(parsed.askedIds) ? parsed.askedIds : []).filter(
+      (id): id is string => typeof id === "string" && Boolean(ENTRY_BY_ID[id])
+    );
 
-    return { turns: safeTurns, askedIds };
+    return { turns, askedIds, invites: readInvites(parsed.invites) };
   } catch {
-    return { turns: [], askedIds: [] };
+    return EMPTY_PROGRESS;
   }
 }
 
@@ -93,6 +132,7 @@ function savePersistedProgress(progress: PersistedProgress): void {
       JSON.stringify({
         turns: sanitizedTurns,
         askedIds: progress.askedIds,
+        invites: progress.invites,
       })
     );
   } catch {
@@ -116,7 +156,7 @@ function prefersReducedMotion(): boolean {
 
 const UI_COPY = {
   title: { en: "Ask Emir", tr: "Emir'e Sor" },
-  subtitle: { en: "Answers written by Emir", tr: "Cevapları Emir yazdı" },
+  subtitle: { en: "Quick answers about me", tr: "Hakkımda hızlı cevaplar" },
   restart: { en: "Restart conversation", tr: "Sohbeti sıfırla" },
   close: { en: "Close Ask Emir", tr: "Emir'e Sor panelini kapat" },
   langSwitch: { en: "Switch language to Turkish", tr: "Dili İngilizceye çevir" },
@@ -125,22 +165,33 @@ const UI_COPY = {
   askedTag: { en: "Read", tr: "Okundu" },
   writeToEmir: { en: "Write to Emir", tr: "Emir'e yaz" },
   searchPlaceholder: {
-    en: "Search questions or topics...",
-    tr: "Soru veya konu ara...",
+    en: "Type your question...",
+    tr: "Sorunu yaz...",
   },
   searchBtn: { en: "Ask", tr: "Sor" },
   noMatchPrompt: {
-    en: "I haven't written an answer to that yet. Want to ask me directly?",
-    tr: "Buna henüz cevap yazmadım. Doğrudan bana sormak ister misin?",
+    en: "I don't have a ready answer for that. Would you like to ask me directly?",
+    tr: "Bunun için hazır bir cevabım yok. Doğrudan bana sormak ister misin?",
   },
   noMatchBtn: {
-    en: "Ask me directly",
-    tr: "Doğrudan bana sor",
+    en: "Send me this question",
+    tr: "Bu soruyu bana gönder",
   },
   genericUnanswered: {
-    en: "Question without an answer yet",
-    tr: "Henüz cevabı olmayan soru",
+    en: "A question I haven't answered yet",
+    tr: "Henüz cevaplamadığım bir soru",
   },
+  summary: { en: "Sum yourself up in a minute", tr: "Kendini bir dakikada özetle" },
+  turnAround: {
+    en: "Enough about me. What are you working on?",
+    tr: "Hep ben anlattım. Peki sen ne üzerinde çalışıyorsun?",
+  },
+  turnAroundBtn: { en: "Tell Emir", tr: "Emir'e anlat" },
+  directContact: {
+    en: "If you have something in mind, I'd be happy to hear it.",
+    tr: "Aklında bir şey varsa duymak isterim.",
+  },
+  notNow: { en: "Not now", tr: "Şimdi değil" },
 } as const;
 
 export default function Panel({
@@ -149,18 +200,17 @@ export default function Panel({
   onClose,
   pendingTarget,
   onConsumePendingTarget,
-  onOpenCompose,
 }: {
   lang: AskEmirLang;
   onChangeLang: (next: AskEmirLang) => void;
   onClose: () => void;
   pendingTarget: TeaserTarget | null;
   onConsumePendingTarget: () => void;
-  onOpenCompose?: (intent: ComposeIntent, extra?: { question?: string; role?: string }) => void;
 }) {
   const router = useRouter();
   const panelRef = useRef<HTMLElement | null>(null);
-  const bodyEndRef = useRef<HTMLDivElement | null>(null);
+  const bodyRef = useRef<HTMLDivElement | null>(null);
+  const latestTurnRef = useRef<HTMLDivElement | null>(null);
   const typingTimerRef = useRef<number | null>(null);
 
   const [progress, setProgress] = useState<PersistedProgress>(() =>
@@ -168,6 +218,7 @@ export default function Panel({
   );
   const [isTyping, setIsTyping] = useState(false);
   const [showCatalog, setShowCatalog] = useState(false);
+  const [compose, setCompose] = useState<ComposeRequest | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [isMobile, setIsMobile] = useState(() =>
     typeof window !== "undefined" ? window.innerWidth <= 768 : false
@@ -252,52 +303,101 @@ export default function Panel({
     };
   }, []);
 
-  const askEntry = useCallback(
-    (entryId: string, priorityNext?: string[]) => {
-      const entry = ENTRY_BY_ID[entryId];
-      if (!entry) return;
-
+  /** Shows the visitor's line at once, then the answer after a short pause. */
+  const addTurn = useCallback(
+    (update: (prev: PersistedProgress) => PersistedProgress) => {
       setShowCatalog(false);
+      setCompose(null);
       setSearchQuery("");
-
       if (typingTimerRef.current !== null) {
         window.clearTimeout(typingTimerRef.current);
         typingTimerRef.current = null;
       }
-
-      const commitTurn = () => {
+      setProgress(update);
+      if (prefersReducedMotion()) {
         setIsTyping(false);
-        setProgress((prev) => {
-          const nextAsked = prev.askedIds.includes(entryId)
-            ? prev.askedIds
-            : [...prev.askedIds, entryId];
-          return {
-            turns: [
-              ...prev.turns,
-              {
-                id: makeTurnId(),
-                kind: "entry",
-                entryId,
-                priorityNext,
-              },
-            ],
-            askedIds: nextAsked,
-          };
-        });
-      };
-
-      const delay = prefersReducedMotion() ? 0 : 220;
-      if (delay === 0) {
-        commitTurn();
-      } else {
-        setIsTyping(true);
-        typingTimerRef.current = window.setTimeout(commitTurn, delay);
+        return;
       }
+      setIsTyping(true);
+      typingTimerRef.current = window.setTimeout(() => setIsTyping(false), 320);
     },
     []
   );
 
-  // Consume curiosity teaser target when opened from teaser bubble
+  const askEntry = useCallback(
+    (entryId: string) => {
+      if (!ENTRY_BY_ID[entryId]) return;
+      const id = makeTurnId();
+      addTurn((prev) => {
+        const decision = evaluateInvite(prev.invites, { type: "entry", entryId });
+        // An answer that already has its own "write to me" button needs no second one.
+        const hasOwnInvite = ENTRY_BY_ID[entryId].actions?.some(
+          (a) => a.type === "compose"
+        );
+        const invite =
+          decision.kind === "none" || hasOwnInvite ? undefined : decision.kind;
+        return {
+          turns: [
+            ...prev.turns,
+            {
+              id,
+              kind: "entry",
+              entryId,
+              invite,
+            },
+          ],
+          askedIds: prev.askedIds.includes(entryId)
+            ? prev.askedIds
+            : [...prev.askedIds, entryId],
+          invites: hasOwnInvite
+            ? {
+                ...prev.invites,
+                answeredCount: prev.invites.answeredCount + 1,
+                lastTurnHadInvite: true,
+              }
+            : decision.nextState,
+        };
+      });
+    },
+    [addTurn]
+  );
+
+  const choosePath = (pathId: OpeningPathId) => {
+    const id = makeTurnId();
+    addTurn((prev) => ({
+      ...prev,
+      turns: [...prev.turns, { id, kind: "path", pathId }],
+    }));
+  };
+
+  const chooseRole = (roleId: RoleId) => {
+    const id = makeTurnId();
+    addTurn((prev) => ({
+      ...prev,
+      turns: [...prev.turns, { id, kind: "role", roleId }],
+      invites: evaluateInvite(prev.invites, { type: "role-match" }).nextState,
+    }));
+  };
+
+  const declineInvite = (turnId: string) => {
+    setProgress((prev) => ({
+      ...prev,
+      turns: prev.turns.map((turn) =>
+        turn.id === turnId && turn.kind === "entry"
+          ? { ...turn, invite: undefined }
+          : turn
+      ),
+      invites: dismissInvite(prev.invites),
+    }));
+  };
+
+  const openComposer = useCallback((request: ComposeRequest) => {
+    setShowCatalog(false);
+    setSearchQuery("");
+    setCompose(request);
+  }, []);
+
+  // Open the question that the teaser bubble promised
   useEffect(() => {
     if (!pendingTarget) return;
     onConsumePendingTarget();
@@ -310,44 +410,26 @@ export default function Panel({
     }
   }, [pendingTarget, onConsumePendingTarget, askEntry]);
 
-  // Auto-scroll chat body when turns or typing indicator update
+  // Bring the newest question to the top of the chat, so long answers start in view.
+  // Only the chat scrolls: scrollIntoView would also move the page behind it.
   useEffect(() => {
-    if (showCatalog) return;
-    const endEl = bodyEndRef.current;
-    if (endEl && typeof endEl.scrollIntoView === "function") {
-      endEl.scrollIntoView({
-        behavior: prefersReducedMotion() ? "auto" : "smooth",
-        block: "end",
-      });
-    }
-  }, [progress.turns.length, isTyping, showCatalog]);
+    if (showCatalog || compose) return;
+    const body = bodyRef.current;
+    const latest = latestTurnRef.current;
+    if (!body || !latest || typeof body.scrollTo !== "function") return;
+    body.scrollTo({
+      top: latest.offsetTop - 12,
+      behavior: prefersReducedMotion() ? "auto" : "smooth",
+    });
+  }, [progress.turns.length, isTyping, showCatalog, compose]);
 
-  const triggerComposeFallback = useCallback(
-    (intent: ComposeIntent, extra?: { question?: string; role?: string }) => {
-      if (onOpenCompose) {
-        onOpenCompose(intent, extra);
-        return;
-      }
-      // Phase 2 fallback bridge before Phase 4 in-panel Composer is mounted
-      const contactEl =
-        typeof document !== "undefined" ? document.getElementById("contact") : null;
-      if (contactEl) {
-        if (isMobile) onClose();
-        contactEl.scrollIntoView({
-          behavior: prefersReducedMotion() ? "auto" : "smooth",
-        });
-        return;
-      }
-      const subject = encodeURIComponent("Message from portfolio");
-      const body = extra?.question
-        ? encodeURIComponent(extra.question)
-        : "";
-      window.location.href = `mailto:${profile.socials.email}?subject=${subject}${
-        body ? `&body=${body}` : ""
-      }`;
-    },
-    [onOpenCompose, isMobile, onClose]
-  );
+  // The tapped button disappears with the old suggestions; keep keyboard focus in the chat.
+  useEffect(() => {
+    if (compose || showCatalog || progress.turns.length === 0) return;
+    if (document.activeElement === document.body || document.activeElement === null) {
+      latestTurnRef.current?.focus({ preventScroll: true });
+    }
+  }, [progress.turns.length, isTyping, compose, showCatalog]);
 
   const handleScrollAction = useCallback(
     (hashTarget: string) => {
@@ -376,7 +458,8 @@ export default function Panel({
     setShowCatalog(false);
     setSearchQuery("");
     inMemoryNoMatchQueries.clear();
-    setProgress({ turns: [], askedIds: [] });
+    setCompose(null);
+    setProgress(EMPTY_PROGRESS);
   };
 
   const searchMatches = useMemo(() => {
@@ -403,49 +486,29 @@ export default function Panel({
     setProgress((prev) => ({
       ...prev,
       turns: [...prev.turns, { id: turnId, kind: "no-match" }],
+      invites: evaluateInvite(prev.invites, { type: "no-match" }).nextState,
     }));
   };
 
-  // Compute up to 3 follow-up chips after the latest entry turn
   const followUpEntries = useMemo<Entry[]>(() => {
-    const entryTurns = progress.turns.filter(
-      (t): t is Extract<PersistedTurn, { kind: "entry" }> => t.kind === "entry"
-    );
-    if (entryTurns.length === 0) return [];
+    const latest = progress.turns[progress.turns.length - 1];
+    if (!latest) return [];
+    const asked = new Set(progress.askedIds);
+    const pick = (ids: readonly string[]) =>
+      ids.filter((id) => !asked.has(id)).map((id) => ENTRY_BY_ID[id]);
 
-    const latest = entryTurns[entryTurns.length - 1];
-    const askedSet = new Set(progress.askedIds);
-
-    if (latest.priorityNext && latest.priorityNext.length > 0) {
-      const prioritized: Entry[] = [];
-      const used = new Set(askedSet);
-      used.add(latest.entryId);
-
-      for (const pid of latest.priorityNext) {
-        const entry = ENTRY_BY_ID[pid];
-        if (entry && entry.status === "published" && !used.has(entry.id)) {
-          prioritized.push(entry);
-          used.add(entry.id);
-        }
-      }
-      if (prioritized.length < 3) {
-        const extras = getFollowUpSuggestions(
-          latest.entryId,
-          used,
-          ASK_EMIR_ENTRIES
-        );
-        for (const ex of extras) {
-          if (prioritized.length >= 3) break;
-          prioritized.push(ex);
-        }
-      }
-      return prioritized.slice(0, 3);
-    }
-
-    return getFollowUpSuggestions(latest.entryId, askedSet, ASK_EMIR_ENTRIES);
+    if (latest.kind === "path") return pick(PATH_BY_ID[latest.pathId].suggestions);
+    if (latest.kind === "role") return pick(["experience", "availability", "cv"]);
+    if (latest.kind === "no-match") return pick(["summary", "best-project"]);
+    return getFollowUpSuggestions(latest.entryId, asked, ASK_EMIR_ENTRIES);
   }, [progress.turns, progress.askedIds]);
 
   const askedSet = useMemo(() => new Set(progress.askedIds), [progress.askedIds]);
+
+  /** The sheet covers the page on phones, so it steps aside after navigation. */
+  const closeOnMobile = () => {
+    if (isMobile) onClose();
+  };
 
   const renderAction = (act: Action, idx: number) => {
     if (act.type === "compose") {
@@ -454,7 +517,7 @@ export default function Panel({
           key={`act-compose-${idx}`}
           type="button"
           className={styles.actionPill}
-          onClick={() => triggerComposeFallback(act.intent)}
+          onClick={() => openComposer({ intent: act.intent })}
         >
           <span>{act.label[lang]}</span>
           <span aria-hidden="true">→</span>
@@ -514,10 +577,123 @@ export default function Panel({
     }
 
     return (
-      <Link key={`act-int-${idx}`} href={act.target} className={styles.actionPill}>
+      <Link
+        key={`act-int-${idx}`}
+        href={act.target}
+        className={styles.actionPill}
+        onClick={closeOnMobile}
+      >
         <span>{act.label[lang]}</span>
         <span aria-hidden="true">→</span>
       </Link>
+    );
+  };
+
+  const latestTurn = progress.turns[progress.turns.length - 1];
+  const latestPath = latestTurn?.kind === "path" ? PATH_BY_ID[latestTurn.pathId] : null;
+
+  const visitorLine = (turn: PersistedTurn): string => {
+    if (turn.kind === "path") return PATH_BY_ID[turn.pathId].label[lang];
+    if (turn.kind === "role") return ROLE_BY_ID[turn.roleId].label[lang];
+    if (turn.kind === "entry") return ENTRY_BY_ID[turn.entryId].question[lang];
+    return inMemoryNoMatchQueries.get(turn.id) ?? UI_COPY.genericUnanswered[lang];
+  };
+
+  const renderReply = (turn: PersistedTurn) => {
+    if (turn.kind === "path") {
+      const path = PATH_BY_ID[turn.pathId];
+      const offer = path.compose;
+      return (
+        <>
+          <div>{path.reply[lang]}</div>
+          {offer && (
+            <div className={styles.bubbleActions}>
+              <button
+                type="button"
+                className={`${styles.actionPill} ${styles.actionPillPrimary}`}
+                onClick={() => openComposer({ intent: offer.intent })}
+              >
+                <span>{offer.label[lang]}</span>
+                <span aria-hidden="true">→</span>
+              </button>
+            </div>
+          )}
+        </>
+      );
+    }
+
+    if (turn.kind === "role") {
+      const role = ROLE_BY_ID[turn.roleId];
+      return (
+        <RoleMatch
+          lang={lang}
+          role={role}
+          onAsk={askEntry}
+          onNavigate={closeOnMobile}
+          onWrite={() => openComposer({ intent: "role", roleId: role.id })}
+        />
+      );
+    }
+
+    if (turn.kind === "no-match") {
+      return (
+        <>
+          <div>{UI_COPY.noMatchPrompt[lang]}</div>
+          <div className={styles.bubbleActions}>
+            <button
+              type="button"
+              className={`${styles.actionPill} ${styles.actionPillPrimary}`}
+              onClick={() =>
+                openComposer({
+                  intent: "question",
+                  question: inMemoryNoMatchQueries.get(turn.id),
+                })
+              }
+            >
+              <span>{UI_COPY.noMatchBtn[lang]}</span>
+              <span aria-hidden="true">→</span>
+            </button>
+          </div>
+        </>
+      );
+    }
+
+    const entry = ENTRY_BY_ID[turn.entryId];
+    return (
+      <>
+        <div>{entry.answer[lang]}</div>
+        {entry.actions && entry.actions.length > 0 && (
+          <div className={styles.bubbleActions}>
+            {entry.actions.map((act, idx) => renderAction(act, idx))}
+          </div>
+        )}
+      </>
+    );
+  };
+
+  const renderInvite = (turn: PersistedTurn) => {
+    if (turn.kind !== "entry" || !turn.invite) return null;
+    const isTurnAround = turn.invite === "turn-around";
+    return (
+      <div className={styles.inviteCard} data-testid="ask-emir-invite">
+        <p>{(isTurnAround ? UI_COPY.turnAround : UI_COPY.directContact)[lang]}</p>
+        <div className={styles.bubbleActions}>
+          <button
+            type="button"
+            className={`${styles.actionPill} ${styles.actionPillPrimary}`}
+            onClick={() => openComposer({ intent: "hello" })}
+          >
+            {(isTurnAround ? UI_COPY.turnAroundBtn : UI_COPY.writeToEmir)[lang]}
+          </button>
+          <button
+            type="button"
+            className={styles.quietFooterBtn}
+            onClick={() => declineInvite(turn.id)}
+          >
+            {UI_COPY.notNow[lang]}
+          </button>
+        </div>
+      </div>
     );
   };
 
@@ -595,8 +771,15 @@ export default function Panel({
         </header>
 
         {/* Body */}
-        <div className={styles.panelBody}>
-          {showCatalog ? (
+        <div ref={bodyRef} className={styles.panelBody}>
+          {compose ? (
+            <Composer
+              key={`${compose.intent}-${compose.roleId ?? ""}-${compose.question ?? ""}`}
+              lang={lang}
+              request={compose}
+              onExit={() => setCompose(null)}
+            />
+          ) : showCatalog ? (
             <div className={styles.catalogSection} data-testid="ask-emir-catalog">
               {CATEGORY_ORDER.map((cat) => {
                 const items = ASK_EMIR_ENTRIES.filter(
@@ -634,132 +817,82 @@ export default function Panel({
             </div>
           ) : (
             <>
-              {/* Opening greeting */}
-              <div className={styles.bubbleLeft}>
-                {ASK_EMIR_OPENING.greeting[lang]}
-              </div>
+              <div className={styles.bubbleLeft}>{ASK_EMIR_GREETING[lang]}</div>
 
-              {progress.turns.length === 0 && !isTyping && (
+              {progress.turns.length === 0 && (
                 <>
                   <div className={styles.openingChoices}>
-                    <button
-                      type="button"
-                      className={styles.choiceCardBtn}
-                      onClick={() => askEntry("why-talk", ["looking-for", "availability"])}
-                    >
-                      {ASK_EMIR_OPENING.choices.hiring[lang]}
-                    </button>
-                    <button
-                      type="button"
-                      className={styles.choiceCardBtn}
-                      onClick={() =>
-                        askEntry("benchmark", ["guard-limit", "hard-problem"])
-                      }
-                    >
-                      {ASK_EMIR_OPENING.choices.engineer[lang]}
-                    </button>
-                    <button
-                      type="button"
-                      className={styles.choiceCardBtn}
-                      onClick={() => askEntry("nef-ajans", ["strengths", "contact"])}
-                    >
-                      {ASK_EMIR_OPENING.choices.project[lang]}
-                    </button>
-                    <button
-                      type="button"
-                      className={styles.choiceCardBtn}
-                      onClick={() =>
-                        askEntry("hard-problem", ["campus-social", "sba"])
-                      }
-                    >
-                      {ASK_EMIR_OPENING.choices.curious[lang]}
-                    </button>
+                    {OPENING_PATHS.map((path) => (
+                      <button
+                        key={path.id}
+                        type="button"
+                        className={styles.choiceCardBtn}
+                        onClick={() => choosePath(path.id)}
+                      >
+                        {path.label[lang]}
+                      </button>
+                    ))}
                   </div>
-
                   <button
                     type="button"
                     className={styles.summaryMiniBtn}
                     onClick={() => askEntry("summary")}
                   >
-                    {ASK_EMIR_OPENING.choices.summary[lang]}
+                    {UI_COPY.summary[lang]}
                   </button>
                 </>
               )}
 
-              {/* Conversation turns */}
               {progress.turns.map((turn, turnIdx) => {
                 const isLatest = turnIdx === progress.turns.length - 1;
-                if (turn.kind === "no-match") {
-                  const memQuery = inMemoryNoMatchQueries.get(turn.id);
-                  return (
-                    <div key={turn.id} className={styles.followUpGroup}>
-                      <div className={styles.bubbleRight}>
-                        {memQuery ?? UI_COPY.genericUnanswered[lang]}
+                return (
+                  <div
+                    key={turn.id}
+                    ref={isLatest ? latestTurnRef : undefined}
+                    tabIndex={isLatest ? -1 : undefined}
+                    className={styles.turn}
+                  >
+                    <div className={styles.bubbleRight}>{visitorLine(turn)}</div>
+                    {isLatest && isTyping ? (
+                      <div
+                        className={styles.typingDots}
+                        aria-hidden="true"
+                        data-testid="ask-emir-typing"
+                      >
+                        <span />
+                        <span />
+                        <span />
                       </div>
+                    ) : (
                       <div
                         className={styles.bubbleLeft}
-                        aria-live={isLatest ? "polite" : undefined}
+                        role={isLatest ? "status" : undefined}
                       >
-                        <div>{UI_COPY.noMatchPrompt[lang]}</div>
-                        <div className={styles.bubbleActions}>
-                          <button
-                            type="button"
-                            className={styles.actionPill}
-                            onClick={() =>
-                              triggerComposeFallback("question", {
-                                question: memQuery,
-                              })
-                            }
-                          >
-                            <span>{UI_COPY.noMatchBtn[lang]}</span>
-                            <span aria-hidden="true">→</span>
-                          </button>
-                        </div>
+                        {renderReply(turn)}
                       </div>
-                    </div>
-                  );
-                }
-
-                const entry = ENTRY_BY_ID[turn.entryId];
-                if (!entry) return null;
-
-                return (
-                  <div key={turn.id} className={styles.followUpGroup}>
-                    <div className={styles.bubbleRight}>
-                      {entry.question[lang]}
-                    </div>
-                    <div
-                      className={styles.bubbleLeft}
-                      aria-live={isLatest ? "polite" : undefined}
-                    >
-                      <div>{entry.answer[lang]}</div>
-                      {entry.actions && entry.actions.length > 0 && (
-                        <div className={styles.bubbleActions}>
-                          {entry.actions.map((act, idx) => renderAction(act, idx))}
-                        </div>
-                      )}
-                    </div>
+                    )}
+                    {!(isLatest && isTyping) && renderInvite(turn)}
                   </div>
                 );
               })}
 
-              {isTyping && (
-                <div
-                  className={styles.typingDots}
-                  aria-hidden="true"
-                  data-testid="ask-emir-typing"
-                >
-                  <span />
-                  <span />
-                  <span />
+              {!isTyping && latestTurn?.kind === "path" && latestPath?.asksRole && (
+                <div className={styles.openingChoices} data-testid="ask-emir-roles">
+                  {ROLE_PROFILES.map((role) => (
+                    <button
+                      key={role.id}
+                      type="button"
+                      className={styles.choiceCardBtn}
+                      onClick={() => chooseRole(role.id)}
+                    >
+                      {role.label[lang]}
+                    </button>
+                  ))}
                 </div>
               )}
 
-              {!isTyping && progress.turns.length > 0 && followUpEntries.length > 0 && (
-                <div
-                  className={styles.followUpGroup}
-                  data-testid="ask-emir-followups"
-                >
+              {!isTyping && followUpEntries.length > 0 && (
+                <div className={styles.followUpGroup} data-testid="ask-emir-followups">
                   {followUpEntries.map((item) => (
                     <button
                       key={item.id}
@@ -767,7 +900,7 @@ export default function Panel({
                       onClick={() => askEntry(item.id)}
                       className={styles.followUpChip}
                     >
-                      <span>{(item.hook ?? item.question)[lang]}</span>
+                      <span>{item.question[lang]}</span>
                       <span aria-hidden="true" className={styles.chipArrow}>
                         →
                       </span>
@@ -775,13 +908,12 @@ export default function Panel({
                   ))}
                 </div>
               )}
-
-              <div ref={bodyEndRef} />
             </>
           )}
         </div>
 
         {/* Footer */}
+        {!compose && (
         <footer className={styles.panelFooter}>
           {searchQuery.trim().length > 0 && (
             <div className={styles.searchResultsBox} data-testid="ask-emir-search-results">
@@ -806,9 +938,7 @@ export default function Panel({
                     type="button"
                     className={styles.actionPill}
                     onClick={() => {
-                      const q = searchQuery.trim();
-                      setSearchQuery("");
-                      triggerComposeFallback("question", { question: q });
+                      openComposer({ intent: "question", question: searchQuery.trim() });
                     }}
                   >
                     <span>{UI_COPY.noMatchBtn[lang]}</span>
@@ -837,7 +967,10 @@ export default function Panel({
           <div className={styles.footerMetaRow}>
             <button
               type="button"
-              onClick={() => setShowCatalog((prev) => !prev)}
+              onClick={() => {
+                bodyRef.current?.scrollTo?.({ top: 0 });
+                setShowCatalog((prev) => !prev);
+              }}
               className={styles.quietFooterBtn}
             >
               {showCatalog
@@ -847,7 +980,7 @@ export default function Panel({
 
             <button
               type="button"
-              onClick={() => triggerComposeFallback("hello")}
+              onClick={() => openComposer({ intent: "hello" })}
               className={`${styles.quietFooterBtn} ${styles.writeFooterBtn}`}
               data-testid="ask-emir-write-btn"
             >
@@ -856,6 +989,7 @@ export default function Panel({
             </button>
           </div>
         </footer>
+        )}
       </section>
     </>
   );

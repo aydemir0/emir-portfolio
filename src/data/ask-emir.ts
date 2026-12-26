@@ -1,3 +1,4 @@
+import { SITE_URL } from "../config/site";
 import { profile } from "./profile";
 
 export type Lang = "en" | "tr";
@@ -23,650 +24,449 @@ export type EntryCategory =
 export type Entry = {
   id: string;
   category: EntryCategory;
+  /** Written in the visitor's voice: it is shown as their chat bubble. */
   question: Localized;
-  hook?: Localized;
+  /** Written in Emir's voice. */
   answer: Localized;
   keywords?: string[];
   next: string[];
   actions?: Action[];
+  /** May be suggested from any category as the third follow-up. */
+  featured?: boolean;
   status: "published" | "draft";
 };
 
 export const CATEGORY_LABELS: Record<EntryCategory, Localized> = {
-  about: { en: "About", tr: "Hakkımda" },
-  skills: { en: "Skills", tr: "Yetkinlikler" },
+  about: { en: "About me", tr: "Hakkımda" },
   projects: { en: "Projects", tr: "Projeler" },
+  skills: { en: "Skills", tr: "Yetenekler" },
   experience: { en: "Experience", tr: "Deneyim" },
-  hiring: { en: "Working Together", tr: "Birlikte Çalışma" },
+  hiring: { en: "Working together", tr: "Birlikte çalışmak" },
 };
 
 export const CATEGORY_ORDER: readonly EntryCategory[] = [
+  "about",
   "projects",
   "skills",
-  "hiring",
   "experience",
-  "about",
+  "hiring",
 ];
 
 const CEK_REPO_URL = `${profile.socials.github}/codex-engineering-kit`;
 
 export const ASK_EMIR_ENTRIES: readonly Entry[] = [
-  // =========================================================
-  // ABOUT
-  // =========================================================
   {
     id: "who",
     category: "about",
-    question: {
-      en: "Who are you?",
-      tr: "Sen kimsin?",
-    },
+    question: { en: "Who are you?", tr: "Kimsin?" },
     answer: {
-      en: "I'm Muhammed Emir Aydın, a final-year Computer Engineering student. I build LLM applications, full-stack products and developer tools, and I care about proving that they work.",
-      tr: "Ben Muhammed Emir Aydın, son sınıf Bilgisayar Mühendisliği öğrencisiyim. LLM uygulamaları, full-stack ürünler ve geliştirici araçları yapıyorum. Çalıştıklarını kanıtlamak benim için önemli.",
+      en: "I'm Muhammed Emir, a final-year Computer Engineering student in Türkiye. I build websites, apps and AI products, and I run my own small web studio, Nef Ajans.",
+      tr: "Ben Muhammed Emir, son sınıf Bilgisayar Mühendisliği öğrencisiyim. Web siteleri, uygulamalar ve yapay zekâ ürünleri geliştiriyorum. Bir yandan da kendi web ajansım Nef Ajans'ı yürütüyorum.",
     },
-    keywords: ["bio", "intro", "tanıtım", "kimsin", "emir"],
-    next: ["studies", "strengths", "best-project"],
+    keywords: ["bio", "intro", "yourself", "tanıt", "tanış", "kimsin", "emir", "hakkında"],
+    next: ["why-ai", "studies", "best-project"],
+    status: "published",
+  },
+  {
+    id: "why-ai",
+    category: "about",
+    question: { en: "Why software and AI?", tr: "Neden yazılım ve yapay zekâ?" },
+    answer: {
+      en: "The way AI learns reminds me of a child: it kept improving, and today it can teach us languages, software or maths. We get to know people by spending time with them, and I think AI is similar. I love learning, so this field excites me every day.",
+      tr: "Yapay zekânın gelişimi bana bir çocuğun öğrenmesini hatırlatıyor. Gelişe gelişe bugün bize dil, yazılım ve matematik öğretebilecek seviyeye geldi. İnsanları vakit geçirdikçe tanırız, bence yapay zekâ da öyle. Öğrenmeyi çok sevdiğim için bu alan beni her gün heyecanlandırıyor.",
+    },
+    keywords: ["motivation", "why", "passion", "neden", "motivasyon", "tutku", "yapay zeka"],
+    next: ["proud", "ai-experience", "thesis"],
+    featured: true,
+    status: "published",
+  },
+  {
+    id: "proud",
+    category: "about",
+    question: { en: "What are you most proud of?", tr: "En çok neyle gurur duyuyorsun?" },
+    answer: {
+      en: "Being able to design my own websites and apps, then market and sell them myself. The bigger goal behind it is to help people, make their path easier and add some hope to tomorrow.",
+      tr: "Kendi sitelerimi ve uygulamalarımı tasarlayıp pazarlayabilmek ve satabilmekle. Bunun arkasındaki asıl hedefim ise insanlara yardımcı olmak, yollarını kolaylaştırmak ve yarına biraz umut katmak.",
+    },
+    keywords: ["achievement", "goal", "dream", "gurur", "başarı", "hedef", "hayal"],
+    next: ["nef-ajans", "best-project", "hobbies"],
+    featured: true,
     status: "published",
   },
   {
     id: "studies",
     category: "about",
-    question: {
-      en: "Where do you study?",
-      tr: "Nerede okuyorsun?",
-    },
+    question: { en: "Where do you study?", tr: "Nerede okuyorsun?" },
     answer: {
-      en: "Computer Engineering at Kütahya Dumlupınar University in Türkiye. I'm in my 4th year and expect to graduate in June 2027.",
-      tr: "Kütahya Dumlupınar Üniversitesi'nde Bilgisayar Mühendisliği okuyorum. 4. sınıftayım, Haziran 2027'de mezun olmayı bekliyorum.",
+      en: "Computer Engineering at Kütahya Dumlupınar University. I'm in my fourth year and expect to graduate in June 2027.",
+      tr: "Kütahya Dumlupınar Üniversitesi'nde Bilgisayar Mühendisliği okuyorum. Dördüncü sınıftayım, Haziran 2027'de mezun olmayı bekliyorum.",
     },
-    keywords: ["university", "degree", "graduation", "education", "üniversite", "eğitim", "mezuniyet", "dpu"],
-    next: ["age", "thesis", "looking-for"],
+    keywords: ["school", "university", "degree", "graduation", "education", "okul", "üniversite", "bölüm", "sınıf", "eğitim", "mezun", "dpü"],
+    next: ["thesis", "learning", "age"],
     status: "published",
   },
   {
     id: "age",
     category: "about",
-    question: {
-      en: "How old are you?",
-      tr: "Kaç yaşındasın?",
-    },
+    question: { en: "How old are you?", tr: "Kaç yaşındasın?" },
     answer: {
       en: "I was born in August 2004.",
-      tr: "Ağustos 2004'te doğdum.",
+      tr: "Ağustos 2004 doğumluyum.",
     },
-    keywords: ["born", "birth", "yaş", "doğum"],
-    next: ["location", "studies", "community"],
+    keywords: ["born", "birth", "birthday", "yaş", "doğum"],
+    next: ["location", "studies", "hobbies"],
     status: "published",
   },
   {
     id: "location",
     category: "about",
-    question: {
-      en: "Where are you based?",
-      tr: "Nerede yaşıyorsun?",
-    },
+    question: { en: "Where do you live?", tr: "Nerede yaşıyorsun?" },
     answer: {
-      en: "Kütahya, Türkiye. I'm open to international opportunities.",
-      tr: "Kütahya'dayım. Yurt dışı fırsatlarına açığım.",
+      en: "In Kütahya, Türkiye. I can work remotely, and I'm open to international teams.",
+      tr: "Kütahya'da yaşıyorum. Uzaktan çalışabilirim, uluslararası ekiplere de açığım.",
     },
-    keywords: ["city", "country", "remote", "şehir", "konum", "yurt dışı"],
-    next: ["looking-for", "contact", "studies"],
+    keywords: ["city", "country", "based", "remote", "şehir", "konum", "nereli", "uzaktan", "yurt dışı"],
+    next: ["looking-for", "availability", "studies"],
     status: "published",
   },
   {
     id: "community",
     category: "about",
-    question: {
-      en: "What do you do outside of code?",
-      tr: "Kod dışında neler yapıyorsun?",
-    },
+    question: { en: "Were you active in student clubs?", tr: "Öğrenci topluluklarında yer aldın mı?" },
     answer: {
-      en: "I've been active in student communities: media at AIESEC, assistant leader in the English and Erasmus clubs, and event organization in the Animal Husbandry community.",
-      tr: "Öğrenci topluluklarında aktif oldum: AIESEC'te medya, English ve Erasmus kulüplerinde lider yardımcılığı, Hayvancılık topluluğunda etkinlik organizasyonu.",
+      en: "Yes. I handled media at AIESEC, was an assistant leader in the English and Erasmus clubs, and helped organize events in another student community.",
+      tr: "Evet. AIESEC'te medyadan sorumluydum, İngilizce ve Erasmus kulüplerinde lider yardımcılığı yaptım, bir başka toplulukta da etkinlik organizasyonunda görev aldım.",
     },
-    keywords: ["clubs", "aiesec", "erasmus", "leadership", "topluluk", "kulüp", "liderlik"],
-    next: ["hobbies", "experience", "contact"],
+    keywords: ["clubs", "aiesec", "erasmus", "leadership", "volunteer", "topluluk", "kulüp", "liderlik", "etkinlik"],
+    next: ["hobbies", "proud", "experience"],
     status: "published",
   },
   {
     id: "hobbies",
     category: "about",
-    question: {
-      en: "What do you enjoy?",
-      tr: "Nelerden hoşlanırsın?",
-    },
+    question: { en: "What do you enjoy outside work?", tr: "İş dışında neler yapmayı seversin?" },
     answer: {
-      en: "I love researching new topics, traveling and trying new things. I also enjoy leading people, sharing ideas and helping others think through a decision.",
-      tr: "Yeni konuları araştırmayı, gezmeyi ve yeni şeyler denemeyi seviyorum. İnsanlara önderlik etmek, fikir paylaşmak ve karar verirken onlara yardımcı olmak da hoşuma gidiyor.",
+      en: "Researching new topics, traveling and trying things for the first time. I also like leading people, sharing ideas and helping someone think through a decision.",
+      tr: "Yeni konuları araştırmayı, gezmeyi ve ilk kez bir şey denemeyi severim. İnsanlara önderlik etmek, fikir paylaşmak ve birinin karar vermesine yardımcı olmak da hoşuma gider.",
     },
-    keywords: ["interests", "personal", "hobi", "ilgi alanları", "seyahat"],
-    next: ["community", "learning", "who"],
+    keywords: ["interests", "free time", "travel", "hobi", "ilgi alanı", "boş zaman", "seyahat", "gezi"],
+    next: ["community", "why-ai", "proud"],
     status: "published",
   },
   {
     id: "languages",
     category: "about",
-    question: {
-      en: "Which languages do you speak?",
-      tr: "Hangi dilleri konuşuyorsun?",
-    },
+    question: { en: "Which languages do you speak?", tr: "Hangi dilleri konuşuyorsun?" },
     answer: {
-      en: "Turkish is my native language. I read and write technical English and I'm actively improving my speaking. I also know basic German.",
-      tr: "Ana dilim Türkçe. Teknik İngilizce okuyup yazıyorum ve konuşmamı aktif olarak geliştiriyorum. Temel düzeyde Almanca da biliyorum.",
+      en: "Turkish is my native language. I read and write technical English, and I'm working on my speaking. I also know basic German.",
+      tr: "Ana dilim Türkçe. Teknik İngilizce okuyup yazabiliyorum, konuşmamı da geliştiriyorum. Temel düzeyde Almanca biliyorum.",
     },
-    keywords: ["english", "turkish", "german", "spoken", "ingilizce", "türkçe", "almanca", "dil"],
+    keywords: ["english", "turkish", "german", "spoken", "ingilizce", "türkçe", "almanca", "dil", "yabancı dil"],
     next: ["learning", "looking-for", "studies"],
     status: "published",
   },
-
-  // =========================================================
-  // SKILLS
-  // =========================================================
   {
     id: "strengths",
     category: "skills",
-    question: {
-      en: "What are you best at?",
-      tr: "En iyi olduğun alanlar neler?",
-    },
+    question: { en: "What are you good at?", tr: "Hangi konularda iyisin?" },
     answer: {
-      en: "Three things: integrating LLMs into real products, building full-stack web apps with Next.js and TypeScript, and verifying software with tests, evals and guardrails.",
-      tr: "Üç alan: LLM'leri gerçek ürünlere entegre etmek, Next.js ve TypeScript ile full-stack web uygulamaları geliştirmek, yazılımı test, eval ve guardrail'lerle doğrulamak.",
+      en: "Three things: building web apps from start to finish, adding AI to products in a way that's actually useful, and testing my work before I call it done.",
+      tr: "Üç konuda: bir web uygulamasını baştan sona geliştirmek, yapay zekâyı ürüne gerçekten işe yarayacak şekilde eklemek ve bitti demeden önce işimi test etmek.",
     },
-    keywords: ["skills", "core", "specialty", "güçlü", "uzmanlık"],
-    next: ["stack", "testing", "best-project"],
+    keywords: ["skills", "specialty", "expertise", "yetenek", "uzmanlık", "güçlü", "iyi"],
+    next: ["stack", "best-project", "testing"],
+    featured: true,
     status: "published",
   },
   {
     id: "stack",
     category: "skills",
-    question: {
-      en: "Which technologies do you use?",
-      tr: "Hangi teknolojileri kullanıyorsun?",
-    },
+    question: { en: "Which technologies do you use?", tr: "Hangi teknolojileri kullanıyorsun?" },
     answer: {
-      en: "Mainly TypeScript, Next.js, React, Node.js and Python. I've also built projects with Flutter, Firebase, C#, .NET, SQL Server, C++ and Arduino.",
-      tr: "Ağırlıklı olarak TypeScript, Next.js, React, Node.js ve Python. Flutter, Firebase, C#, .NET, SQL Server, C++ ve Arduino ile de projeler yaptım.",
+      en: "Mostly TypeScript, Next.js, React, Node.js and Python. I've also built projects with Flutter, Firebase, C#, .NET, SQL Server, C++ and Arduino.",
+      tr: "En çok TypeScript, Next.js, React, Node.js ve Python kullanıyorum. Flutter, Firebase, C#, .NET, SQL Server, C++ ve Arduino ile de projeler yaptım.",
     },
-    keywords: ["tech stack", "languages", "frameworks", "typescript", "python", "react", "nextjs", "flutter", "teknoloji"],
-    next: ["ai-experience", "testing", "campus-social"],
+    keywords: ["tech stack", "programming", "framework", "typescript", "python", "react", "nextjs", "flutter", "teknoloji", "yazılım dili", "programlama"],
+    next: ["hard-problem", "best-project", "testing"],
     status: "published",
   },
   {
     id: "ai-experience",
     category: "skills",
-    question: {
-      en: "What have you done with AI?",
-      tr: "Yapay zekâ ile neler yaptın?",
-    },
+    question: { en: "What have you built with AI?", tr: "Yapay zekâ ile neler yaptın?" },
     answer: {
-      en: "In Hit.AI I worked on streaming chat, typed tool calling, structured output, provider fallback and prompt-injection defenses. In Codex Engineering Kit I work on guardrails, evals and verification for AI-assisted coding.",
-      tr: "Hit.AI'da streaming chat, tipli tool calling, structured output, provider fallback ve prompt injection savunmaları üzerinde çalıştım. Codex Engineering Kit'te yapay zekâ destekli kodlama için guardrail, eval ve doğrulama geliştiriyorum.",
+      en: "I built Hit.AI, a career assistant that compares job postings with a candidate's profile. I also work on Codex Engineering Kit, which adds checks to AI-assisted coding, and I research how AI models are chosen in my thesis.",
+      tr: "İş ilanlarını adayın profiliyle karşılaştıran Hit.AI'ı geliştirdim. Codex Engineering Kit ile yapay zekâ destekli kodlamaya kontroller ekliyorum. Tezimde de bir soru için doğru yapay zekâ modelinin nasıl seçileceğini araştırıyorum.",
     },
-    keywords: ["llm", "agents", "ai sdk", "prompt injection", "evals", "yapay zeka"],
+    keywords: ["llm", "agent", "gpt", "machine learning", "yapay zeka", "ai deneyimi"],
     next: ["hit-ai", "cek", "thesis"],
+    featured: true,
     status: "published",
   },
   {
     id: "testing",
     category: "skills",
-    question: {
-      en: "How do you test your work?",
-      tr: "İşini nasıl test ediyorsun?",
-    },
+    question: { en: "How do you make sure your work is reliable?", tr: "Yaptığın işin sağlam olduğundan nasıl emin oluyorsun?" },
     answer: {
-      en: "I use Vitest and Playwright for web work, plus type checking and CI. In Codex Engineering Kit, every public claim is linked to its evidence and its known limits.",
-      tr: "Web projelerinde Vitest ve Playwright, bunlara ek olarak type checking ve CI kullanıyorum. Codex Engineering Kit'te her iddia kanıtına ve bilinen sınırlarına bağlı.",
+      en: "I write automated tests and check the result myself in the browser. I also share what doesn't work: in Codex Engineering Kit, I published the results of an approach that failed most of its runs.",
+      tr: "Otomatik testler yazıyorum, sonucu bir de tarayıcıda kendim kontrol ediyorum. Çalışmayanı da saklamıyorum: Codex Engineering Kit'te denemelerin çoğunda başarısız olan bir yaklaşımın sonuçlarını da yayımladım.",
     },
-    keywords: ["qa", "vitest", "playwright", "ci", "verification", "kalite", "doğrulama"],
-    next: ["cek", "hard-problem", "strengths"],
+    keywords: ["qa", "quality", "test", "vitest", "playwright", "ci", "reliable", "kalite", "güvenilir", "doğrulama"],
+    next: ["hard-problem", "cek", "strengths"],
     status: "published",
   },
   {
     id: "hard-problem",
     category: "skills",
-    question: {
-      en: "What is the hardest bug you solved?",
-      tr: "Çözdüğün en zor hata neydi?",
-    },
-    hook: {
-      en: "The bug that taught me to render only two pages",
-      tr: "Bana yalnızca iki sayfa render etmeyi öğreten hata",
-    },
+    question: { en: "What's the hardest problem you've solved?", tr: "Çözdüğün en zor sorun neydi?" },
     answer: {
-      en: "An interactive PDF book reader for a math teacher. Books froze, and scrolling broke while writing with a pen tablet. I learned to cache the PDF before opening it and to re-render only the last two pages in use, instead of redrawing everything.",
-      tr: "Bir matematik öğretmeni için yaptığım interaktif PDF kitap okuyucuydu. Kitaplar donuyor, tablet kalemle yazarken kaydırma bozuluyordu. PDF'i açmadan önce önbelleğe almayı ve her şeyi yeniden çizmek yerine yalnızca kullanılan son iki sayfayı render etmeyi öğrendim.",
+      en: "I built an online book reader for a math teacher. Large books froze, and scrolling broke while writing with a pen tablet. I started caching the book in advance and redrawing only the last two pages in use. It took a long time, but I learned a lot.",
+      tr: "Bir matematik öğretmeni için çevrim içi kitap okuyucu yapmıştım. Büyük kitaplar donuyor, tablet kalemle yazarken sayfa düzgün kaymıyordu. Kitabı önceden belleğe alıp her şey yerine yalnızca son kullanılan iki sayfayı yeniden çizdirdim. Uzun sürdü ama çok şey öğretti.",
     },
-    keywords: ["debugging", "performance", "pdf", "tablet", "zor problem", "optimizasyon"],
-    next: ["testing", "stack", "best-project"],
+    keywords: ["bug", "challenge", "difficult", "performance", "pdf", "zor", "hata", "problem", "optimizasyon"],
+    next: ["stack", "testing", "best-project"],
+    featured: true,
     status: "published",
   },
   {
     id: "learning",
     category: "skills",
-    question: {
-      en: "What are you learning now?",
-      tr: "Şu an ne öğreniyorsun?",
-    },
+    question: { en: "What are you learning right now?", tr: "Şu an ne öğreniyorsun?" },
     answer: {
-      en: "LLM evaluation and routing through my thesis, along with better spoken English.",
-      tr: "Tezim üzerinden LLM değerlendirme ve routing konularını öğreniyorum. Bir yandan da İngilizce konuşmamı geliştiriyorum.",
+      en: "Through my thesis, how to evaluate AI models fairly and choose the right one for a task. I'm also improving my spoken English.",
+      tr: "Tezim sayesinde yapay zekâ modellerini adil biçimde değerlendirmeyi ve bir iş için doğru modeli seçmeyi öğreniyorum. Bir yandan da İngilizce konuşmamı geliştiriyorum.",
     },
-    keywords: ["studying", "current focus", "öğrenme", "gelişim"],
-    next: ["thesis", "benchmark", "languages"],
+    keywords: ["studying", "current", "öğrenme", "gelişim", "şu an"],
+    next: ["thesis", "languages", "why-ai"],
     status: "published",
   },
-
-  // =========================================================
-  // PROJECTS
-  // =========================================================
   {
     id: "best-project",
     category: "projects",
-    question: {
-      en: "Which project should I look at first?",
-      tr: "Önce hangi projene bakmalıyım?",
-    },
+    question: { en: "Which project should I look at first?", tr: "Önce hangi projene bakmalıyım?" },
     answer: {
-      en: "Codex Engineering Kit if you care about engineering rigor. Hit.AI if you want to try an AI product right away.",
-      tr: "Mühendislik disiplinini görmek istiyorsan Codex Engineering Kit. Hemen deneyebileceğin bir yapay zekâ ürünü istiyorsan Hit.AI.",
+      en: "If you'd like to try something right away, start with Hit.AI. If you're a developer, Codex Engineering Kit will probably interest you more.",
+      tr: "Hemen deneyebileceğin bir şey istiyorsan Hit.AI ile başla. Yazılımcıysan Codex Engineering Kit daha çok ilgini çekebilir.",
     },
-    keywords: ["featured", "top project", "portfolio", "en iyi proje", "öneri"],
-    next: ["cek", "hit-ai", "galaxy"],
-    status: "published",
-  },
-  {
-    id: "cek",
-    category: "projects",
-    question: {
-      en: "What is Codex Engineering Kit?",
-      tr: "Codex Engineering Kit nedir?",
-    },
-    answer: {
-      en: "An independent open-source toolkit for OpenAI Codex. It adds workflows, lifecycle guardrails, verification and evals, so AI-assisted changes are easier to check. It's in public beta on Windows and isn't an official OpenAI project.",
-      tr: "OpenAI Codex için bağımsız, açık kaynak bir araç seti. Yapay zekâ destekli değişiklikleri kontrol etmeyi kolaylaştıran iş akışları, guardrail'ler, doğrulama ve eval'ler ekliyor. Windows'ta public beta aşamasında, resmî bir OpenAI projesi değil.",
-    },
-    keywords: ["codex", "cek", "developer tools", "open source", "açık kaynak", "araç"],
-    next: ["guard-limit", "benchmark", "hit-ai"],
-    actions: [
-      {
-        type: "link",
-        label: { en: "View on GitHub", tr: "GitHub'da incele" },
-        target: CEK_REPO_URL,
-      },
-    ],
-    status: "published",
-  },
-  {
-    id: "guard-limit",
-    category: "projects",
-    question: {
-      en: "Why does your guard allow git push --force?",
-      tr: "Guard'ın git push --force komutuna neden izin veriyor?",
-    },
-    hook: {
-      en: "Why does my guard allow git push --force?",
-      tr: "Guard'ım git push --force'a neden izin veriyor?",
-    },
-    answer: {
-      en: "Because it blocks only a short list of exact root-delete commands, such as rm -rf /. It's a narrow safety net, not a sandbox, and I say so openly. Risky pushes are a job for branch protection.",
-      tr: "Çünkü yalnızca rm -rf / gibi birebir eşleşen birkaç kök silme komutunu engelliyor. Dar bir güvenlik ağı, sandbox değil ve bunu açıkça yazıyorum. Riskli push'ları branch protection engellemeli.",
-    },
-    keywords: ["guardrail", "force push", "security", "safety", "rm -rf", "güvenlik", "sınır"],
-    next: ["benchmark", "testing", "cek"],
-    status: "published",
-  },
-  {
-    id: "benchmark",
-    category: "projects",
-    question: {
-      en: "Which approach failed your benchmark?",
-      tr: "Benchmark'ında hangi yaklaşım başarısız oldu?",
-    },
-    hook: {
-      en: "One of my approaches scored 4/15. Why publish it?",
-      tr: "Bir yaklaşımım 4/15 aldı. Neden yayımladım?",
-    },
-    answer: {
-      en: "I compared three ways of giving context to a coding agent, 45 runs in total. Two passed 15 of 15. The one using isolated subagents passed 4 of 15, and I published that too. It covers five fixed tasks, so it isn't a general ranking.",
-      tr: "Bir kodlama agent'ına bağlam vermenin üç yolunu toplam 45 çalıştırmada karşılaştırdım. İkisi 15'te 15 geçti. İzole subagent kullanan yaklaşım 15'te 4'te kaldı, bunu da yayımladım. Beş sabit görevi kapsıyor, genel bir sıralama değil.",
-    },
-    keywords: ["eval", "4/15", "subagents", "results", "karşılaştırma", "test sonucu"],
-    next: ["guard-limit", "thesis", "testing"],
-    actions: [
-      {
-        type: "link",
-        label: { en: "Read benchmark doc", tr: "Benchmark raporunu oku" },
-        target: `${CEK_REPO_URL}/blob/main/docs/benchmark.md`,
-      },
-    ],
+    keywords: ["featured", "portfolio", "recommend", "proje", "öneri", "en iyi"],
+    next: ["hit-ai", "cek", "galaxy"],
     status: "published",
   },
   {
     id: "hit-ai",
     category: "projects",
-    question: {
-      en: "What is Hit.AI?",
-      tr: "Hit.AI nedir?",
-    },
+    question: { en: "What is Hit.AI?", tr: "Hit.AI nedir?" },
     answer: {
-      en: "An AI career assistant. Paste a job posting and it compares it with a candidate profile, then recommends Apply, Maybe or Skip with the matches and gaps. It avoids hiring predictions and fake scores.",
-      tr: "Yapay zekâ destekli bir kariyer asistanı. İş ilanını yapıştırıyorsun, aday profiliyle karşılaştırıp eşleşmeler ve eksiklerle birlikte Apply, Maybe veya Skip öneriyor. İşe alınma tahmini ya da sahte puan vermiyor.",
+      en: "A career assistant I built. You paste a job posting, it compares it with a candidate's profile and suggests Apply, Maybe or Skip, along with the matches and gaps. It doesn't pretend to predict who gets hired.",
+      tr: "Geliştirdiğim bir kariyer asistanı. İş ilanını yapıştırıyorsun, adayın profiliyle karşılaştırıp eşleşen ve eksik noktalarla birlikte Başvur, Belki veya Geç önerisi veriyor. İşe alınıp alınmayacağını tahmin ettiğini iddia etmiyor.",
     },
-    keywords: ["hit ai", "career", "job posting", "prioritize", "kariyer", "iş ilanı"],
-    next: ["ai-experience", "testing", "cek"],
-    actions: [
-      {
-        type: "link",
-        label: { en: "Read case study", tr: "Vaka analizini oku" },
-        target: "/projects/hit-ai",
-      },
-    ],
+    keywords: ["career", "job posting", "assistant", "kariyer", "iş ilanı", "asistan"],
+    next: ["ai-experience", "cek", "hard-problem"],
+    actions: [{ type: "link", label: { en: "Read the case study", tr: "Proje detayını oku" }, target: "/projects/hit-ai" }],
     status: "published",
   },
   {
-    id: "galaxy",
+    id: "cek",
     category: "projects",
-    question: {
-      en: "What is Emir's Galaxy?",
-      tr: "Emir'in Galaksisi nedir?",
-    },
+    question: { en: "What is Codex Engineering Kit?", tr: "Codex Engineering Kit nedir?" },
     answer: {
-      en: "An experimental 3D portfolio built with React Three Fiber. It has procedural geometry, spatial navigation and a reduced-motion fallback.",
-      tr: "React Three Fiber ile yaptığım deneysel bir 3D portfolyo. Prosedürel geometri, uzamsal gezinme ve azaltılmış hareket desteği var.",
+      en: "An open-source toolkit for people who write code with OpenAI Codex. It adds planning, testing and safety checks so mistakes are easier to catch. It's in beta on Windows and isn't an official OpenAI product.",
+      tr: "OpenAI Codex ile kod yazanlar için açık kaynak bir araç seti. Planlama, test ve güvenlik kontrolleri ekleyerek hataları yakalamayı kolaylaştırıyor. Windows'ta beta aşamasında ve OpenAI'ın resmî bir ürünü değil.",
     },
-    keywords: ["3d", "webgl", "threejs", "r3f", "galaksi"],
-    next: ["hit-ai", "stack", "best-project"],
-    actions: [
-      {
-        type: "link",
-        label: { en: "Read case study", tr: "Vaka analizini oku" },
-        target: "/projects/emirs-galaxy",
-      },
-    ],
-    status: "published",
-  },
-  {
-    id: "campus-social",
-    category: "projects",
-    question: {
-      en: "What is Campus Social?",
-      tr: "Campus Social nedir?",
-    },
-    hook: {
-      en: "The app I built and never released",
-      tr: "Yapıp hiç yayınlamadığım uygulama",
-    },
-    answer: {
-      en: "A mobile app prototype for university students, built with Flutter and Firebase. It covers posts, follows, comments, events, stories and chat. I haven't released it, and the repo is private.",
-      tr: "Üniversite öğrencileri için Flutter ve Firebase ile yaptığım bir mobil uygulama prototipi. Gönderi, takip, yorum, etkinlik, hikâye ve sohbet bölümleri var. Henüz yayınlamadım, reposu da gizli.",
-    },
-    keywords: ["mobile", "flutter", "firebase", "prototype", "mobil uygulama", "prototip"],
-    next: ["stack", "best-project", "hard-problem"],
+    keywords: ["codex", "developer tools", "open source", "github", "açık kaynak", "araç"],
+    next: ["testing", "thesis", "hit-ai"],
+    actions: [{ type: "link", label: { en: "View on GitHub", tr: "GitHub'da incele" }, target: CEK_REPO_URL }],
     status: "published",
   },
   {
     id: "thesis",
     category: "projects",
-    question: {
-      en: "What is your thesis about?",
-      tr: "Tezin ne hakkında?",
-    },
-    hook: {
-      en: "Do AI routers need to read your question?",
-      tr: "AI router'ların soruyu okuması gerekiyor mu?",
-    },
+    question: { en: "What is your thesis about?", tr: "Tezin ne hakkında?" },
     answer: {
-      en: "It's called SARG, and I'm also writing it up as a research paper. It studies how LLM routers decide which model should answer a request, and whether looking at each question helps compared with using one fixed model per task type.",
-      tr: "Adı SARG, aynı zamanda bir araştırma makalesi olarak yazıyorum. LLM router'larının bir isteği hangi modele göndereceğine nasıl karar verdiğini inceliyor. Her soruya ayrı bakmanın, görev türü başına tek model kullanmaya göre fayda sağlayıp sağlamadığını araştırıyor.",
+      en: "It's called SARG, and I'm also writing it up as a research paper. When you send a question to an AI system, which model should answer it? I study whether looking at each question helps, compared with using one fixed model for each type of task.",
+      tr: "Adı SARG, aynı zamanda araştırma makalesi olarak yazıyorum. Bir yapay zekâ sistemine soru sorduğunda cevabı hangi model vermeli? Her soruya ayrı ayrı bakmanın, her iş türü için tek bir model kullanmaktan daha iyi olup olmadığını araştırıyorum.",
     },
-    keywords: ["sarg", "research", "paper", "llm routing", "router", "tez", "makale", "araştırma"],
+    keywords: ["sarg", "research", "paper", "router", "routing", "tez", "makale", "araştırma"],
     next: ["ai-experience", "learning", "cek"],
+    featured: true,
     status: "published",
   },
-
-  // =========================================================
-  // EXPERIENCE
-  // =========================================================
+  {
+    id: "galaxy",
+    category: "projects",
+    question: { en: "What is Emir's Galaxy?", tr: "Emir'in Galaksisi nedir?" },
+    answer: {
+      en: "An experimental 3D version of my portfolio. Instead of scrolling a page, you explore my work in a small space scene in your browser.",
+      tr: "Portfolyomun deneysel 3D sürümü. Sayfa kaydırmak yerine, işlerimi tarayıcıda küçük bir uzay sahnesinde gezerek görüyorsun.",
+    },
+    keywords: ["3d", "webgl", "threejs", "space", "galaksi", "uzay"],
+    next: ["stack", "hit-ai", "campus-social"],
+    actions: [{ type: "link", label: { en: "Read the case study", tr: "Proje detayını oku" }, target: "/projects/emirs-galaxy" }],
+    status: "published",
+  },
+  {
+    id: "campus-social",
+    category: "projects",
+    question: { en: "Have you built a mobile app?", tr: "Mobil uygulama yaptın mı?" },
+    answer: {
+      en: "Yes, Campus Social: a prototype for university students, built with Flutter and Firebase. It has posts, comments, events, stories and chat. I haven't released it yet.",
+      tr: "Evet, Campus Social: üniversite öğrencileri için Flutter ve Firebase ile yaptığım bir prototip. Gönderi, yorum, etkinlik, hikâye ve sohbet bölümleri var. Henüz yayınlamadım.",
+    },
+    keywords: ["mobile", "android", "ios", "flutter", "firebase", "campus social", "mobil", "kampüs"],
+    next: ["stack", "best-project", "hard-problem"],
+    status: "published",
+  },
   {
     id: "experience",
     category: "experience",
-    question: {
-      en: "What experience do you have?",
-      tr: "Hangi deneyimlerin var?",
-    },
+    question: { en: "What experience do you have?", tr: "Hangi deneyimlerin var?" },
     answer: {
-      en: "I founded Nef Ajans, where I deliver web projects for clients. In 2026 I was also an engineering intern at SBA Mühendislik, an ICT intern at Ditravo, and completed FlyRank's AI internship program.",
-      tr: "Müşterilere web projeleri geliştirdiğim Nef Ajans'ı kurdum. 2026'da SBA Mühendislik'te mühendislik, Ditravo'da bilişim stajı yaptım ve FlyRank'in yapay zekâ staj programını tamamladım.",
+      en: "I run Nef Ajans, where I build websites for clients. In 2026 I also interned at SBA Mühendislik and Ditravo, and completed FlyRank's AI internship program.",
+      tr: "Nef Ajans'ta müşteriler için web siteleri yapıyorum. 2026'da SBA Mühendislik ve Ditravo'da staj yaptım, FlyRank'in yapay zekâ staj programını da tamamladım.",
     },
-    keywords: ["work history", "internships", "ditravo", "staj", "iş deneyimi", "tecrübe"],
+    keywords: ["work history", "internship", "job", "ditravo", "staj", "iş deneyimi", "tecrübe"],
     next: ["nef-ajans", "flyrank", "sba"],
-    actions: [
-      {
-        type: "scroll",
-        label: { en: "Go to Experience", tr: "Deneyim bölümüne git" },
-        target: "#experience",
-      },
-    ],
+    actions: [{ type: "scroll", label: { en: "Go to Experience", tr: "Deneyim bölümüne git" }, target: "#experience" }],
     status: "published",
   },
   {
     id: "nef-ajans",
     category: "experience",
-    question: {
-      en: "What is Nef Ajans?",
-      tr: "Nef Ajans nedir?",
-    },
-    hook: {
-      en: "I started a company while still a student",
-      tr: "Öğrenciyken şirket kurdum",
-    },
+    question: { en: "What is Nef Ajans?", tr: "Nef Ajans nedir?" },
     answer: {
-      en: "My own web studio, founded in January 2026. I handle requirements, development, technical SEO, deployment and client communication. One example is the Ada Tarım website.",
-      tr: "Ocak 2026'da kurduğum web ajansım. İhtiyaç analizi, geliştirme, teknik SEO, yayına alma ve müşteri iletişimini ben yürütüyorum. Örneklerden biri Ada Tarım'ın web sitesi.",
+      en: "The web studio I founded in January 2026, while still a student. I talk to the client, plan, build, launch and take care of the technical SEO. Ada Tarım's website is one example.",
+      tr: "Ocak 2026'da, henüz öğrenciyken kurduğum web ajansı. Müşteriyle görüşmeyi, planlamayı, geliştirmeyi, yayına almayı ve teknik SEO'yu ben yürütüyorum. Ada Tarım'ın web sitesi örneklerden biri.",
     },
-    keywords: ["founder", "agency", "freelance", "client", "ada tarım", "kurucu", "ajans", "müşteri"],
-    next: ["experience", "strengths", "contact"],
+    keywords: ["founder", "agency", "studio", "freelance", "client", "ada tarım", "kurucu", "ajans", "müşteri", "seo"],
+    next: ["project-process", "proud", "strengths"],
+    featured: true,
     status: "published",
   },
   {
     id: "sba",
     category: "experience",
-    question: {
-      en: "What did you do at SBA Mühendislik?",
-      tr: "SBA Mühendislik'te ne yaptın?",
-    },
-    hook: {
-      en: "What did industrial machines teach me?",
-      tr: "Endüstriyel makinelerde ne yaptım?",
-    },
+    question: { en: "What did you do at SBA Mühendislik?", tr: "SBA Mühendislik'te ne yaptın?" },
     answer: {
-      en: "I worked on PLC programming and industrial automation in Antalya, including hardware/software communication and field troubleshooting.",
-      tr: "Antalya'da PLC programlama ve endüstriyel otomasyon üzerinde çalıştım. Donanım/yazılım haberleşmesi ve sahada arıza tespiti de buna dahildi.",
+      en: "I worked with PLCs, the small computers that control industrial machines, in Antalya. I helped connect software to hardware and find faults on site.",
+      tr: "Antalya'da, endüstriyel makineleri yöneten küçük bilgisayarlar olan PLC'lerle çalıştım. Yazılımla donanımın haberleşmesinde ve sahada arıza bulmada görev aldım.",
     },
-    keywords: ["plc", "automation", "industrial", "hardware", "antalya", "otomasyon", "donanım"],
-    next: ["experience", "stack", "nef-ajans"],
+    keywords: ["plc", "automation", "industrial", "hardware", "antalya", "otomasyon", "donanım", "makine"],
+    next: ["experience", "stack", "flyrank"],
     status: "published",
   },
   {
     id: "flyrank",
     category: "experience",
-    question: {
-      en: "What did you do at FlyRank?",
-      tr: "FlyRank'te ne yaptın?",
-    },
+    question: { en: "What did you do at FlyRank?", tr: "FlyRank'te ne yaptın?" },
     answer: {
-      en: "I completed two tracks of FlyRank's AI internship program in July and August 2026: Front-end AI Engineering and AI Fluency. Both certificates are on this site and can be verified with FlyRank.",
-      tr: "Temmuz–Ağustos 2026'da FlyRank'in yapay zekâ staj programında iki alanı tamamladım: Front-end AI Engineering ve AI Fluency. İki sertifika da bu sitede ve FlyRank üzerinden doğrulanabiliyor.",
+      en: "In July and August 2026, I completed two tracks of its AI internship program: Front-end AI Engineering and AI Fluency. You can open both certificates here.",
+      tr: "Temmuz ve Ağustos 2026'da yapay zekâ staj programının iki bölümünü tamamladım: Front-end AI Engineering ve AI Fluency. İki sertifikayı da buradan açabilirsin.",
     },
-    keywords: ["certificate", "internship", "ai fluency", "sertifika", "flyrank"],
-    next: ["hit-ai", "ai-experience", "experience"],
-    actions: [
-      {
-        type: "link",
-        label: { en: "Front-end AI Cert (PDF)", tr: "Front-end AI Sertifikası" },
-        target: "/certificates/flyrank-front-end-ai-engineering.pdf",
-      },
-      {
-        type: "link",
-        label: { en: "AI Fluency Cert (PDF)", tr: "AI Fluency Sertifikası" },
-        target: "/certificates/flyrank-ai-fluency.pdf",
-      },
-    ],
-    status: "published",
-  },
-
-  // =========================================================
-  // HIRING
-  // =========================================================
-  {
-    id: "why-talk",
-    category: "hiring",
-    question: {
-      en: "Why should we talk?",
-      tr: "Neden konuşmalıyız?",
-    },
-    hook: {
-      en: "Give me one reason to write to you",
-      tr: "Sana yazmam için bir neden söyle",
-    },
-    answer: {
-      en: "Because I show my work, including what didn't pass. If your team needs someone who builds LLM features and also checks whether they really work, a short conversation will tell you more than a CV.",
-      tr: "Çünkü yaptığım işi, geçemeyen kısımlarıyla birlikte gösteriyorum. Ekibinin LLM özellikleri geliştiren ve gerçekten çalışıp çalışmadığını da kontrol eden birine ihtiyacı varsa, kısa bir sohbet CV'den daha fazlasını anlatır.",
-    },
-    keywords: ["hire", "pitch", "value", "recruiter", "işe alım", "neden sen"],
-    next: ["benchmark", "experience", "availability"],
-    actions: [
-      {
-        type: "compose",
-        label: { en: "Tell me about a role", tr: "Bana rolden bahset" },
-        intent: "role",
-      },
-    ],
+    keywords: ["certificate", "internship", "ai fluency", "sertifika", "staj"],
+    next: ["ai-experience", "hit-ai", "experience"],
+    actions: [{ type: "link", label: { en: "Front-end AI certificate", tr: "Front-end AI sertifikası" }, target: "/certificates/flyrank-front-end-ai-engineering.pdf" }, { type: "link", label: { en: "AI Fluency certificate", tr: "AI Fluency sertifikası" }, target: "/certificates/flyrank-ai-fluency.pdf" }],
     status: "published",
   },
   {
     id: "summary",
     category: "hiring",
-    question: {
-      en: "Give me the 60-second summary",
-      tr: "60 saniyelik özetini ver",
-    },
+    question: { en: "Can you sum yourself up in a minute?", tr: "Kendini bir dakikada özetler misin?" },
     answer: {
-      en: "Final-year Computer Engineering student in Türkiye, graduating in June 2027. I build LLM applications and developer tools with TypeScript, Next.js and Python. Start with Codex Engineering Kit and Hit.AI. I'm open to 2027 internships, junior engineering roles and international teams.",
-      tr: "Türkiye'de son sınıf Bilgisayar Mühendisliği öğrencisiyim, Haziran 2027'de mezun oluyorum. TypeScript, Next.js ve Python ile LLM uygulamaları ve geliştirici araçları yapıyorum. Codex Engineering Kit ve Hit.AI ile başlayabilirsin. 2027 stajlarına, junior mühendislik rollerine ve uluslararası ekiplere açığım.",
+      en: "I'm a final-year Computer Engineering student, graduating in June 2027. I build web apps and AI products, mostly with TypeScript, Next.js and Python. I run Nef Ajans and completed internships in 2026. I'm looking for a 2027 internship or a junior role, and I can already work remotely.",
+      tr: "Son sınıf Bilgisayar Mühendisliği öğrencisiyim, Haziran 2027'de mezun oluyorum. Çoğunlukla TypeScript, Next.js ve Python ile web uygulamaları ve yapay zekâ ürünleri geliştiriyorum. Nef Ajans'ı yürütüyorum, 2026'da stajlar yaptım. 2027 için staj veya junior bir rol arıyorum, uzaktan şimdiden çalışabilirim.",
     },
-    keywords: ["tldr", "quick", "overview", "brief", "özet", "kısa"],
-    next: ["why-talk", "benchmark", "best-project"],
-    actions: [
-      {
-        type: "link",
-        label: { en: "Recruiter overview", tr: "İşe alım özeti" },
-        target: "/recruiter",
-      },
-    ],
+    keywords: ["tldr", "quick", "overview", "brief", "özet", "kısaca"],
+    next: ["best-project", "why-me", "experience"],
+    actions: [{ type: "link", label: { en: "Open recruiter page", tr: "İşe alım sayfasını aç" }, target: "/recruiter" }],
+    status: "published",
+  },
+  {
+    id: "why-me",
+    category: "hiring",
+    question: { en: "Why should we work with you?", tr: "Neden seninle çalışmalıyız?" },
+    answer: {
+      en: "I take an idea from the first conversation to launch, learn quickly and say openly when something doesn't work. And I genuinely enjoy this job.",
+      tr: "Bir fikri ilk görüşmeden yayına kadar götürebiliyorum, hızlı öğreniyorum ve bir şey çalışmadığında bunu açıkça söylüyorum. Üstelik bu işi gerçekten severek yapıyorum.",
+    },
+    keywords: ["hire", "value", "difference", "recruiter", "neden sen", "fark", "işe alım"],
+    next: ["strengths", "experience", "availability"],
+    actions: [{ type: "compose", label: { en: "Tell me about the role", tr: "Bana rolden bahset" }, intent: "role" }],
     status: "published",
   },
   {
     id: "looking-for",
     category: "hiring",
-    question: {
-      en: "What are you looking for?",
-      tr: "Ne tür bir iş arıyorsun?",
-    },
+    question: { en: "What kind of job are you looking for?", tr: "Nasıl bir iş arıyorsun?" },
     answer: {
-      en: "Software engineering or AI engineering internships in 2027 and junior or new-grad roles after graduation. I'm open to international teams.",
-      tr: "2027 için yazılım veya yapay zekâ mühendisliği stajı, mezuniyetten sonra da junior ya da new-grad roller arıyorum. Uluslararası ekiplere açığım.",
+      en: "A software or AI engineering internship in 2027, then a junior role after I graduate. I'd love to work in a strong engineering team.",
+      tr: "2027 için yazılım veya yapay zekâ mühendisliği stajı, mezun olduktan sonra da junior bir rol. Güçlü bir mühendislik ekibinde çalışmayı çok isterim.",
     },
-    keywords: ["roles", "positions", "internship", "new grad", "junior", "pozisyon", "staj", "iş"],
-    next: ["availability", "why-talk", "experience"],
+    keywords: ["role", "position", "internship", "new grad", "junior", "pozisyon", "staj", "iş"],
+    next: ["availability", "why-me", "work-details"],
     status: "published",
   },
   {
     id: "availability",
     category: "hiring",
-    question: {
-      en: "When can you start?",
-      tr: "Ne zaman başlayabilirsin?",
-    },
+    question: { en: "When can you start?", tr: "Ne zaman başlayabilirsin?" },
     answer: {
-      en: "For remote work, I can start now with about 25–30 hours a week. After I graduate in June 2027, I'm available full-time.",
-      tr: "Uzaktan çalışma için şimdiden başlayabilirim, haftada yaklaşık 25–30 saat ayırabilirim. Haziran 2027'de mezun olduktan sonra tam zamanlı çalışabilirim.",
+      en: "Remotely, I can start now with around 25 to 30 hours a week. After I graduate in June 2027, I can work full-time.",
+      tr: "Uzaktan çalışma için şimdiden başlayabilirim, haftada yaklaşık 25-30 saat ayırabilirim. Haziran 2027'de mezun olduktan sonra tam zamanlı çalışabilirim.",
     },
-    keywords: ["start date", "hours", "part-time", "full-time", "başlangıç", "saat", "müsaitlik"],
-    next: ["work-details", "contact", "cv"],
+    keywords: ["start date", "available", "availability", "hours", "part-time", "full-time", "başlangıç", "saat", "müsait", "zaman"],
+    next: ["work-details", "cv", "contact"],
     status: "published",
   },
   {
     id: "work-details",
     category: "hiring",
-    question: {
-      en: "What about work authorization?",
-      tr: "Çalışma izni durumun nedir?",
-    },
+    question: { en: "What about work authorization?", tr: "Çalışma izni durumun nedir?" },
     answer: {
-      en: "I share work authorization and location details directly with hiring teams. Send me the role and I'll reply with the specifics.",
-      tr: "Çalışma izni ve konumla ilgili ayrıntıları doğrudan işe alım ekipleriyle paylaşıyorum. Pozisyonu yaz, ayrıntıları ileteyim.",
+      en: "That depends on the role and the location, so I prefer to discuss it directly. Tell me about the position and I'll send you the details.",
+      tr: "Bu, role ve konuma göre değiştiği için doğrudan konuşmayı tercih ediyorum. Pozisyondan bahsedersen ayrıntıları sana yazarım.",
     },
-    keywords: ["authorization", "permit", "relocation", "location details", "çalışma izni", "taşınma"],
-    next: ["contact", "availability", "cv"],
-    actions: [
-      {
-        type: "compose",
-        label: { en: "Send role details", tr: "Rol ayrıntılarını yaz" },
-        intent: "role",
-      },
-    ],
+    keywords: ["authorization", "permit", "relocation", "visa", "çalışma izni", "vize", "taşınma"],
+    next: ["availability", "cv", "contact"],
+    actions: [{ type: "compose", label: { en: "Tell me about the role", tr: "Bana rolden bahset" }, intent: "role" }],
+    status: "published",
+  },
+  {
+    id: "project-process",
+    category: "hiring",
+    question: { en: "I have a project. How would we work?", tr: "Bir projem var, nasıl ilerleriz?" },
+    answer: {
+      en: "First we talk about what you need. Then I define the scope, build it and launch it, and keep you informed along the way. A few sentences about your idea are enough to start.",
+      tr: "Önce neye ihtiyacın olduğunu konuşuruz. Sonra kapsamı netleştirir, geliştirir ve yayına alırım, süreç boyunca da seni bilgilendiririm. Başlamak için fikrini birkaç cümleyle anlatman yeterli.",
+    },
+    keywords: ["client", "website", "build", "process", "freelance", "web sitesi", "yaptırmak", "süreç", "müşteri", "proje"],
+    next: ["nef-ajans", "strengths", "best-project"],
+    actions: [{ type: "compose", label: { en: "Tell me about your project", tr: "Projeni anlat" }, intent: "project" }],
     status: "published",
   },
   {
     id: "cv",
     category: "hiring",
-    question: {
-      en: "Can I see your CV?",
-      tr: "CV'ni görebilir miyim?",
-    },
+    question: { en: "Can I see your CV?", tr: "CV'ni görebilir miyim?" },
     answer: {
-      en: "Of course. You can download it as a PDF.",
+      en: "Of course, you can download it as a PDF.",
       tr: "Tabii, PDF olarak indirebilirsin.",
     },
     keywords: ["resume", "pdf", "download", "özgeçmiş", "indir"],
-    next: ["contact", "looking-for", "experience"],
-    actions: [
-      {
-        type: "download",
-        label: { en: "Download CV (PDF)", tr: "CV'yi indir (PDF)" },
-        target: profile.socials.cv,
-      },
-    ],
+    next: ["looking-for", "contact", "experience"],
+    actions: [{ type: "download", label: { en: "Download CV", tr: "CV'yi indir" }, target: profile.socials.cv }],
     status: "published",
   },
   {
     id: "contact",
     category: "hiring",
-    question: {
-      en: "How can I reach you?",
-      tr: "Sana nasıl ulaşabilirim?",
-    },
+    question: { en: "How can I reach you?", tr: "Sana nasıl ulaşabilirim?" },
     answer: {
-      en: "Write to me right here. It goes straight to my inbox. You can also schedule a call.",
-      tr: "Bana buradan yazabilirsin, mesajın doğrudan e-postama gelir. İstersen görüşme de planlayabilirsin.",
+      en: "You can write to me right here and it goes to my inbox. If you'd rather talk, pick a time in my calendar.",
+      tr: "Buradan yazabilirsin, mesajın doğrudan e-postama gelir. Konuşmayı tercih edersen takvimimden bir saat seçebilirsin.",
     },
-    keywords: ["email", "message", "call", "calendar", "iletişim", "mail", "görüşme"],
+    keywords: ["email", "message", "call", "calendar", "iletişim", "mail", "görüşme", "ulaş"],
     next: ["cv", "looking-for", "summary"],
-    actions: [
-      {
-        type: "compose",
-        label: { en: "Write to Emir", tr: "Emir'e yaz" },
-        intent: "hello",
-      },
-      {
-        type: "link",
-        label: { en: "Schedule a call", tr: "Görüşme planla" },
-        target: profile.socials.calendar,
-      },
-    ],
+    actions: [{ type: "compose", label: { en: "Write to me", tr: "Bana yaz" }, intent: "hello" }, { type: "link", label: { en: "Schedule a call", tr: "Görüşme planla" }, target: profile.socials.calendar }],
     status: "published",
   },
 ];
@@ -675,16 +475,283 @@ export const ENTRY_BY_ID: Readonly<Record<string, Entry>> = Object.fromEntries(
   ASK_EMIR_ENTRIES.map((e) => [e.id, e])
 );
 
-export const ASK_EMIR_OPENING = {
-  greeting: {
-    en: "Hi, I'm Emir. I wrote these answers myself. What brings you here?",
-    tr: "Merhaba, ben Emir. Bu cevapları kendim yazdım. Seni buraya ne getirdi?",
+export const ASK_EMIR_GREETING: Localized = {
+  en: "Hi, I'm Emir. You'll find quick answers about me here. What brings you to my site?",
+  tr: "Merhaba, ben Emir. Burada hakkımda merak ettiklerine hızlıca cevap bulabilirsin. Seni siteme ne getirdi?",
+};
+
+// ---------------------------------------------------------------------------
+// Opening paths: the visitor says why they came, Emir replies to exactly that,
+// then offers questions that fit. No answer appears before it was asked for.
+// ---------------------------------------------------------------------------
+
+export type OpeningPathId = "hiring" | "developer" | "project" | "curious";
+
+export type OpeningPath = {
+  id: OpeningPathId;
+  label: Localized;
+  reply: Localized;
+  suggestions: string[];
+  /** Shows the role choices under the reply. */
+  asksRole?: boolean;
+  compose?: { label: Localized; intent: ComposeIntent };
+};
+
+export const OPENING_PATHS: readonly OpeningPath[] = [
+  {
+    id: "hiring",
+    label: { en: "I'm hiring", tr: "Ekibime birini arıyorum" },
+    reply: {
+      en: "Great, thanks for stopping by. Which role are you looking to fill?",
+      tr: "Ne güzel, uğradığın için teşekkürler. Hangi rol için bakıyorsun?",
+    },
+    suggestions: ["summary", "availability", "cv"],
+    asksRole: true,
   },
-  choices: {
-    hiring: { en: "I'm hiring", tr: "İşe alım yapıyorum" },
-    engineer: { en: "I'm an engineer", tr: "Mühendisim" },
-    project: { en: "I have a project", tr: "Bir projem var" },
-    curious: { en: "Just curious", tr: "Sadece merak ettim" },
-    summary: { en: "60-second summary", tr: "60 saniyelik özet" },
+  {
+    id: "developer",
+    label: { en: "I'm a developer too", tr: "Ben de yazılımcıyım" },
+    reply: {
+      en: "Nice to meet a fellow developer. Where should we start?",
+      tr: "Meslektaş görmek güzel. Nereden başlayalım?",
+    },
+    suggestions: ["stack", "hard-problem", "cek", "thesis"],
   },
-} as const;
+  {
+    id: "project",
+    label: { en: "I have a project in mind", tr: "Aklımda bir proje var" },
+    reply: {
+      en: "I'd love to hear about it. I build websites, web apps and AI features. You can tell me now, or look around first.",
+      tr: "Dinlemek isterim. Web sitesi, web uygulaması ve yapay zekâ özellikleri geliştiriyorum. Hemen anlatabilir ya da önce biraz göz atabilirsin.",
+    },
+    suggestions: ["project-process", "nef-ajans", "strengths"],
+    compose: {
+      label: { en: "Tell me about your project", tr: "Projeni anlat" },
+      intent: "project",
+    },
+  },
+  {
+    id: "curious",
+    label: { en: "Just getting to know you", tr: "Seni tanımak istiyorum" },
+    reply: {
+      en: "Welcome! What would you like to know first?",
+      tr: "Hoş geldin! Önce neyi merak ediyorsun?",
+    },
+    suggestions: ["who", "why-ai", "proud", "hobbies"],
+  },
+];
+
+export const PATH_BY_ID: Readonly<Record<string, OpeningPath>> =
+  Object.fromEntries(OPENING_PATHS.map((p) => [p.id, p]));
+
+// ---------------------------------------------------------------------------
+// Role match: three proofs and one honest limit. No score, no percentage.
+// ---------------------------------------------------------------------------
+
+export type RoleId = "ai" | "fullstack" | "tools" | "other";
+
+export type RoleProof = {
+  text: Localized;
+  label: Localized;
+} & ({ href: string } | { entryId: string });
+
+export type RoleProfile = {
+  id: RoleId;
+  label: Localized;
+  intro: Localized;
+  proofs: RoleProof[];
+  limit?: Localized;
+};
+
+export const ROLE_PROFILES: readonly RoleProfile[] = [
+  {
+    id: "ai",
+    label: { en: "AI Engineer", tr: "Yapay Zekâ Mühendisi" },
+    intro: {
+      en: "Here's what I'd bring to an AI role:",
+      tr: "Bir yapay zekâ rolünde sunabileceklerim:",
+    },
+    proofs: [
+      {
+        text: {
+          en: "I built Hit.AI, an assistant that compares job postings with a candidate's profile.",
+          tr: "İş ilanlarını adayın profiliyle karşılaştıran Hit.AI'ı geliştirdim.",
+        },
+        label: { en: "See Hit.AI", tr: "Hit.AI'ı gör" },
+        href: "/projects/hit-ai",
+      },
+      {
+        text: {
+          en: "In my thesis, I research how to choose the right AI model for a question.",
+          tr: "Tezimde bir soru için doğru yapay zekâ modelinin nasıl seçileceğini araştırıyorum.",
+        },
+        label: { en: "About my thesis", tr: "Tezimi anlat" },
+        entryId: "thesis",
+      },
+      {
+        text: {
+          en: "I completed FlyRank's AI internship program.",
+          tr: "FlyRank'in yapay zekâ staj programını tamamladım.",
+        },
+        label: { en: "Certificate", tr: "Sertifika" },
+        href: "/certificates/flyrank-ai-fluency.pdf",
+      },
+    ],
+    limit: {
+      en: "I haven't operated an AI product at large scale yet.",
+      tr: "Henüz büyük ölçekte bir yapay zekâ ürünü işletmedim.",
+    },
+  },
+  {
+    id: "fullstack",
+    label: { en: "Full-Stack / Front-end", tr: "Full-Stack / Front-end" },
+    intro: {
+      en: "Here's what I'd bring to a web role:",
+      tr: "Bir web geliştirme rolünde sunabileceklerim:",
+    },
+    proofs: [
+      {
+        text: {
+          en: "I build client websites from the first meeting to launch at Nef Ajans.",
+          tr: "Nef Ajans'ta müşteri sitelerini ilk görüşmeden yayına kadar geliştiriyorum.",
+        },
+        label: { en: "About Nef Ajans", tr: "Nef Ajans'ı anlat" },
+        entryId: "nef-ajans",
+      },
+      {
+        text: {
+          en: "This site runs on Next.js and TypeScript, with automated tests.",
+          tr: "Bu site Next.js ve TypeScript ile çalışıyor, otomatik testleri de var.",
+        },
+        label: { en: "See the code", tr: "Kodu gör" },
+        href: `${profile.socials.github}/emir-portfolio`,
+      },
+      {
+        text: {
+          en: "I completed FlyRank's Front-end AI Engineering internship track.",
+          tr: "FlyRank'in Front-end AI Engineering staj programını tamamladım.",
+        },
+        label: { en: "Certificate", tr: "Sertifika" },
+        href: "/certificates/flyrank-front-end-ai-engineering.pdf",
+      },
+    ],
+    limit: {
+      en: "I haven't worked in a large engineering team yet, and I'd love to.",
+      tr: "Henüz büyük bir mühendislik ekibinde çalışmadım, ama çok isterim.",
+    },
+  },
+  {
+    id: "tools",
+    label: { en: "Developer Tools / Testing", tr: "Geliştirici Araçları / Test" },
+    intro: {
+      en: "Here's what I'd bring to a tooling or quality role:",
+      tr: "Araç geliştirme veya kalite rolünde sunabileceklerim:",
+    },
+    proofs: [
+      {
+        text: {
+          en: "I develop Codex Engineering Kit in the open. It adds checks to AI-assisted coding.",
+          tr: "Yapay zekâ destekli kodlamaya kontroller ekleyen Codex Engineering Kit'i açık kaynak geliştiriyorum.",
+        },
+        label: { en: "View on GitHub", tr: "GitHub'da incele" },
+        href: CEK_REPO_URL,
+      },
+      {
+        text: {
+          en: "I publish results that didn't work, not just the good ones.",
+          tr: "Yalnızca iyi sonuçları değil, işe yaramayanları da yayımlıyorum.",
+        },
+        label: { en: "See the results", tr: "Sonuçları gör" },
+        href: `${CEK_REPO_URL}/blob/main/docs/benchmark.md`,
+      },
+      {
+        text: {
+          en: "I solved a hard performance problem in an online book reader.",
+          tr: "Çevrim içi bir kitap okuyucuda zor bir performans sorununu çözdüm.",
+        },
+        label: { en: "Tell me the story", tr: "Hikâyesini anlat" },
+        entryId: "hard-problem",
+      },
+    ],
+    limit: {
+      en: "The kit is still in beta, and its current setup targets Windows.",
+      tr: "Araç hâlâ beta aşamasında ve mevcut kurulumu Windows'u hedefliyor.",
+    },
+  },
+  {
+    id: "other",
+    label: { en: "Something else", tr: "Başka bir rol" },
+    intro: {
+      en: "Tell me a little about it and I'll answer honestly whether I'm a good fit. In general, I build web apps, add AI to products and test my work carefully.",
+      tr: "Biraz anlatırsan uygun olup olmadığımı dürüstçe söylerim. Genel olarak web uygulamaları geliştiriyor, ürünlere yapay zekâ ekliyor ve işimi dikkatle test ediyorum.",
+    },
+    proofs: [],
+  },
+];
+
+export const ROLE_BY_ID: Readonly<Record<string, RoleProfile>> =
+  Object.fromEntries(ROLE_PROFILES.map((r) => [r.id, r]));
+
+/** Plain text a recruiter can forward to their team. */
+export function buildTeamSummary(roleId: RoleId, lang: Lang): string {
+  const role = ROLE_BY_ID[roleId];
+  const proofs = role.proofs.map((p) => `- ${p.text[lang]}`).join("\n");
+  const links = [
+    `Portfolio: ${SITE_URL}`,
+    `CV: ${SITE_URL}${profile.socials.cv}`,
+    `${lang === "tr" ? "E-posta" : "Email"}: ${profile.socials.email}`,
+  ].join("\n");
+  const intro =
+    lang === "tr"
+      ? "Muhammed Emir Aydın, son sınıf Bilgisayar Mühendisliği öğrencisi (Haziran 2027 mezunu olacak)."
+      : "Muhammed Emir Aydın, final-year Computer Engineering student (graduating June 2027).";
+  const availability =
+    lang === "tr"
+      ? "Uzaktan şimdiden haftada yaklaşık 25-30 saat, mezuniyetten sonra tam zamanlı çalışabilir."
+      : "Available remotely now for about 25-30 hours a week, full-time after graduation.";
+  const roleLine = `${lang === "tr" ? "Rol" : "Role"}: ${role.label[lang]}`;
+  const proofBlock = proofs
+    ? `${lang === "tr" ? "Kendi ifadesiyle" : "In his own words"}:\n${proofs}`
+    : "";
+  return [intro, roleLine, proofBlock, availability, links]
+    .filter(Boolean)
+    .join("\n\n");
+}
+
+// ---------------------------------------------------------------------------
+// Messages to Emir
+// ---------------------------------------------------------------------------
+
+export function buildDraft(
+  intent: ComposeIntent,
+  lang: Lang,
+  extra: { question?: string; roleId?: RoleId } = {}
+): string {
+  const tr = lang === "tr";
+  const hello = tr ? "Merhaba Emir," : "Hi Emir,";
+  if (intent === "role") {
+    const role =
+      extra.roleId && extra.roleId !== "other"
+        ? ROLE_BY_ID[extra.roleId].label[lang]
+        : null;
+    if (role) {
+      return tr
+        ? `${hello}\n\nEkibimiz için şu rolde birini arıyoruz: ${role}.\n\n`
+        : `${hello}\n\nWe're looking for someone for this role: ${role}.\n\n`;
+    }
+    return tr
+      ? `${hello}\n\nEkibimiz için birini arıyoruz. Rol kısaca şöyle:\n\n`
+      : `${hello}\n\nWe're looking for someone to join our team. In short, the role is:\n\n`;
+  }
+  if (intent === "project") {
+    return tr
+      ? `${hello}\n\nAklımda bir proje var. Kısaca:\n\n`
+      : `${hello}\n\nI have a project in mind. In short:\n\n`;
+  }
+  if (intent === "question" && extra.question) {
+    return tr
+      ? `${hello}\n\nŞunu merak ediyorum: ${extra.question}\n`
+      : `${hello}\n\nI'd like to ask you: ${extra.question}\n`;
+  }
+  return `${hello}\n\n`;
+}

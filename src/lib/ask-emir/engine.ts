@@ -1,6 +1,6 @@
 import type { Entry } from "../../data/ask-emir";
 
-export type TeaserTarget = "greeting" | "benchmark" | "guard-limit" | "sba";
+export type TeaserTarget = "greeting" | "best-project" | "strengths" | "experience";
 
 export interface TeaserSpec {
   target: TeaserTarget;
@@ -11,29 +11,29 @@ export const TEASER_BY_SECTION: Record<"default" | "work" | "skills-map" | "expe
   default: {
     target: "greeting",
     text: {
-      en: "Got 60 seconds? Ask me anything on this list.",
-      tr: "60 saniyen var mı? Bu listeden istediğini sor.",
+      en: "Curious about me? School, projects, experience: just ask.",
+      tr: "Beni merak mı ettin? Okulum, projelerim, deneyimim: buradan sor.",
     },
   },
   work: {
-    target: "benchmark",
+    target: "best-project",
     text: {
-      en: "One of my own approaches scored 4 out of 15. Ask me why.",
-      tr: "Kendi yaklaşımlarımdan biri 15'te 4 aldı. Nedenini sor.",
+      en: "Not sure which project to open first? I can help.",
+      tr: "Önce hangi projeye bakacağına karar veremedin mi? Yardım edeyim.",
     },
   },
   "skills-map": {
-    target: "guard-limit",
+    target: "strengths",
     text: {
-      en: "My own guard allows git push --force. Ask me why.",
-      tr: "Kendi guard'ım git push --force'a izin veriyor. Nedenini sor.",
+      en: "Want the short version of what I'm good at?",
+      tr: "Hangi konularda iyi olduğumu kısaca anlatayım mı?",
     },
   },
   experience: {
-    target: "sba",
+    target: "experience",
     text: {
-      en: "From industrial machines to LLMs. Ask me how.",
-      tr: "Endüstriyel makinelerden LLM'lere. Nasıl olduğunu sor.",
+      en: "Want a quick summary of my experience?",
+      tr: "Deneyimlerimi kısaca özetleyeyim mi?",
     },
   },
 };
@@ -83,16 +83,42 @@ export function normalizeSearchText(input: string): string {
     .trim();
 }
 
+/** Filler words (already normalized) that carry no meaning in a question. */
+const STOPWORDS = new Set(
+  (
+    "a an the is are was were do does did you your i me my we of to in on for and or " +
+    "what which who how can could would about tell have has it " +
+    "sen seni senin sana ben bana bu su o mi mu ne neler nedir kim hangi nasil bir ve " +
+    "ile icin var misin musun nelerdir hakkinda peki acaba " +
+    "biliyor bilir calisir calisiyor yapar yapiyor know work use any"
+  ).split(" ")
+);
+
 /**
- * Searches published entries across question, hook, keywords and answer in both EN and TR.
+ * True when the text contains the token, or a word the token is built on.
+ * Turkish adds suffixes ("hobi" -> "hobilerin"), so a longer query word may
+ * start with a shorter word from the entry.
+ */
+function hasToken(text: string, token: string): boolean {
+  if (text.includes(token)) return true;
+  return (
+    token.length >= 6 &&
+    text.split(" ").some((word) => word.length >= 4 && token.startsWith(word))
+  );
+}
+
+/**
+ * Searches published entries across question, keywords and answer in both EN and TR.
  * Never guesses: returns empty array when no entry matches all query tokens (or phrase).
  */
 export function searchEntries(query: string, entries: readonly Entry[]): Entry[] {
   const normQuery = normalizeSearchText(query);
   if (!normQuery) return [];
 
-  const tokens = normQuery.split(" ").filter((t) => t.length > 0);
-  if (tokens.length === 0) return [];
+  const allTokens = normQuery.split(" ").filter((t) => t.length > 0);
+  if (allTokens.length === 0) return [];
+  const meaningful = allTokens.filter((t) => !STOPWORDS.has(t));
+  const tokens = meaningful.length > 0 ? meaningful : allTokens;
 
   const scored: Array<{ entry: Entry; score: number }> = [];
 
@@ -100,29 +126,26 @@ export function searchEntries(query: string, entries: readonly Entry[]): Entry[]
     if (entry.status !== "published") continue;
 
     const qText = normalizeSearchText(`${entry.question.en} ${entry.question.tr}`);
-    const hText = entry.hook
-      ? normalizeSearchText(`${entry.hook.en} ${entry.hook.tr}`)
-      : "";
     const kText = entry.keywords
       ? normalizeSearchText(entry.keywords.join(" "))
       : "";
     const aText = normalizeSearchText(`${entry.answer.en} ${entry.answer.tr}`);
 
-    const combined = `${qText} ${hText} ${kText} ${aText}`;
+    const questionAndKeywords = `${qText} ${kText}`;
 
     // Every query token must appear somewhere in the entry's normalized fields
-    const allMatch = tokens.every((tok) => combined.includes(tok));
+    const allMatch = tokens.every(
+      (tok) => hasToken(questionAndKeywords, tok) || aText.includes(tok)
+    );
     if (!allMatch) continue;
 
     let score = 0;
     if (qText.includes(normQuery)) score += 30;
-    if (hText.includes(normQuery)) score += 24;
     if (kText.includes(normQuery)) score += 20;
 
     for (const tok of tokens) {
-      if (qText.includes(tok)) score += 10;
-      if (hText.includes(tok)) score += 8;
-      if (kText.includes(tok)) score += 7;
+      if (hasToken(qText, tok)) score += 10;
+      if (hasToken(kText, tok)) score += 7;
       if (aText.includes(tok)) score += 3;
     }
 
@@ -134,9 +157,9 @@ export function searchEntries(query: string, entries: readonly Entry[]): Entry[]
 }
 
 /**
- * Builds at most 3 curiosity follow-up entries after answering `currentId`:
+ * Builds at most 3 follow-up entries after answering `currentId`:
  * - Up to 2 from `entry.next`, skipping already asked questions
- * - 1 surprising question from another category that has a `hook` and has not been asked
+ * - 1 question from another category that is `featured` and has not been asked
  * - Falls back to unasked questions in the same category, then any unasked published entry
  * - Never loops, repeats, or returns `currentId`.
  */
@@ -179,14 +202,14 @@ export function getFollowUpSuggestions(
     }
   }
 
-  // 2. 1 surprising question from ANOTHER category that has a hook and has not been asked
+  // 2. 1 featured question from ANOTHER category and has not been asked
   for (const e of published) {
-    if (Boolean(e.hook) && (!current || e.category !== current.category)) {
+    if (Boolean(e.featured) && (!current || e.category !== current.category)) {
       if (pick(e)) break;
     }
   }
 
-  // 3. If still < 3 (e.g., near end of all 32 questions), fill from remaining unasked in same category, then any unasked
+  // 3. If still < 3 (e.g., near end of all questions), fill from remaining unasked in same category, then any unasked
   if (current && picked.length < 3) {
     for (const e of published) {
       if (picked.length >= 3) break;

@@ -21,6 +21,7 @@ export interface OverlaySyncPatch {
   reelOpen?: boolean;
   navDrawerOpen?: boolean;
   homeStripVisible?: boolean;
+  footerVisible?: boolean;
   isHomePage?: boolean;
 }
 
@@ -29,6 +30,7 @@ interface OverlaySyncState {
   reelOpen: boolean;
   navDrawerOpen: boolean;
   homeStripVisible: boolean;
+  footerVisible: boolean;
   isHomePage: boolean;
 }
 
@@ -117,6 +119,7 @@ export function AskEmirProvider({ children }: { children: React.ReactNode }) {
     reelOpen: false,
     navDrawerOpen: false,
     homeStripVisible: false,
+    footerVisible: false,
     isHomePage: false,
   });
 
@@ -187,6 +190,7 @@ export function AskEmirProvider({ children }: { children: React.ReactNode }) {
         next.reelOpen === prev.reelOpen &&
         next.navDrawerOpen === prev.navDrawerOpen &&
         next.homeStripVisible === prev.homeStripVisible &&
+        next.footerVisible === prev.footerVisible &&
         next.isHomePage === prev.isHomePage
       ) {
         return prev;
@@ -219,6 +223,7 @@ export function AskEmirProvider({ children }: { children: React.ReactNode }) {
         isOpen={isOpen}
         overlayBlocked={overlayBlocked}
         hideRoundOnMobile={hideRoundOnMobile}
+        compactOnMobile={overlays.footerVisible}
         buttonRef={launcherBtnRef}
         onOpen={(target) => open(target, launcherBtnRef.current)}
         onPrefetch={prefetchPanel}
