@@ -1,15 +1,15 @@
 import type { Metadata, Viewport } from "next";
 import {
-  Caveat,
-  Geist,
-  Geist_Mono,
-  Instrument_Serif,
-  Lora,
-  Pixelify_Sans,
-  Space_Mono,
-  Syne,
-  Unbounded,
-} from "next/font/google";
+  caveat,
+  geistMono,
+  geistSans,
+  instrumentSerif,
+  loraItalic,
+  pixelify,
+  spaceMono,
+  syne,
+  unbounded,
+} from "./fonts";
 import "./globals.css";
 import { ThemeProvider } from "../components/ThemeProvider";
 import { PageTransitionBar } from "../components/PageTransitionBar";
@@ -41,74 +41,6 @@ const personJsonLd = {
     "Interactive 3D Systems",
   ],
 };
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-  display: "swap",
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-  display: "swap",
-});
-
-const loraItalic = Lora({
-  variable: "--font-lora",
-  subsets: ["latin"],
-  style: ["italic"],
-  weight: ["400"],
-  display: "swap",
-});
-
-const pixelify = Pixelify_Sans({
-  variable: "--font-pixel",
-  subsets: ["latin"],
-  weight: ["400"],
-  display: "swap",
-});
-
-const instrumentSerif = Instrument_Serif({
-  variable: "--font-instrument-serif",
-  subsets: ["latin"],
-  style: ["italic"],
-  weight: ["400"],
-  display: "swap",
-  preload: false,
-});
-
-const unbounded = Unbounded({
-  variable: "--font-unbounded",
-  subsets: ["latin"],
-  weight: ["400"],
-  display: "swap",
-  preload: false,
-});
-
-const caveat = Caveat({
-  variable: "--font-caveat",
-  subsets: ["latin"],
-  weight: ["700"],
-  display: "swap",
-  preload: false,
-});
-
-const syne = Syne({
-  variable: "--font-syne",
-  subsets: ["latin"],
-  weight: ["700"],
-  display: "swap",
-  preload: false,
-});
-
-const spaceMono = Space_Mono({
-  variable: "--font-space-mono",
-  subsets: ["latin"],
-  weight: ["400"],
-  display: "swap",
-  preload: false,
-});
 
 export const viewport: Viewport = {
   themeColor: [
