@@ -34,6 +34,9 @@ export const metadata: Metadata = {
   alternates: {
     canonical: "/",
   },
+  verification: {
+    google: "XigO3CjWiPjA8kAsnXCfgytA9y0-wtIZkUxfUoWYruE",
+  },
   openGraph: {
     title: "Muhammed Emir Aydın | AI & Full-Stack Engineer",
     description:
