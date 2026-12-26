@@ -1,21 +1,18 @@
 import Link from "next/link";
-import { Metadata } from "next";
 import { profile } from "../../data/profile";
 import { experience } from "../../data/experience";
 import { projects } from "../../data/projects";
 import { CursiveBrandMark } from "../../components/Navbar";
 import { ThemeToggle } from "../../components/ThemeToggle";
+import { pageMetadata } from "../../lib/page-metadata";
 
-export const metadata: Metadata = {
-  title: "Recruiter Overview | " + profile.name,
+export const metadata = pageMetadata({
+  title: "Hire Muhammed Emir Aydın | Software & AI Engineer",
   description:
-    "A concise overview of " +
-    profile.name +
-    "'s software, AI product, engineering experience and selected work.",
-  alternates: {
-    canonical: "/recruiter",
-  },
-};
+    "One-page overview for recruiters: experience, projects, skills, certifications and CV of Muhammed Emir Aydın, graduating in June 2027.",
+  path: "/recruiter",
+  type: "profile",
+});
 
 export default function RecruiterPage() {
   const topProjects = projects.filter((p) => p.level === 1 || p.level === 2).slice(0, 6);

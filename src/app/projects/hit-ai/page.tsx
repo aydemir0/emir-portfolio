@@ -1,6 +1,5 @@
 import { caseStudies } from "../../../data/case-studies";
 import Link from "next/link";
-import { Metadata } from "next";
 import { CursiveBrandMark } from "../../../components/Navbar";
 import { ThemeToggle } from "../../../components/ThemeToggle";
 import { CaseStudyTOC } from "../../../components/CaseStudyTOC";
@@ -8,15 +7,15 @@ import { ReadingProgress } from "../../../components/ReadingProgress";
 import { CopyCaseStudyLink } from "../../../components/CopyCaseStudyLink";
 import { CycleText } from "../../../components/KineticTitle";
 import { StudioLiveReel } from "../../../components/StudioLiveReel";
+import { pageMetadata } from "../../../lib/page-metadata";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "Hit.AI Case Study | Muhammed Emir Aydın",
   description:
     "A case study on building an AI career assistant with structured analysis, tool-driven workflows, provider fallback and resilience engineering.",
-  alternates: {
-    canonical: "/projects/hit-ai",
-  },
-};
+  path: "/projects/hit-ai",
+  type: "article",
+});
 
 export default function HitAiCaseStudy() {
   const data = caseStudies.find((c) => c.slug === "hit-ai")!;

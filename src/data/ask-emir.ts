@@ -275,7 +275,7 @@ export const ASK_EMIR_ENTRIES: readonly Entry[] = [
     },
     keywords: ["codex", "developer tools", "open source", "github", "açık kaynak", "araç"],
     next: ["testing", "thesis", "hit-ai"],
-    actions: [{ type: "link", label: { en: "View on GitHub", tr: "GitHub'da incele" }, target: CEK_REPO_URL }],
+    actions: [{ type: "link", label: { en: "Case study", tr: "Proje sayfası" }, target: "/projects/codex-engineering-kit" }, { type: "link", label: { en: "View on GitHub", tr: "GitHub'da incele" }, target: CEK_REPO_URL }],
     status: "published",
   },
   {

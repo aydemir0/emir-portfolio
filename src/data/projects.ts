@@ -46,6 +46,7 @@ export const projects: FeaturedProject[] = [
     description:
       "Public engineering toolkit for inspectable planning, architecture roles, executable verification loops, evals, and release readiness.",
     links: [
+      { label: "Case Study", href: "/projects/codex-engineering-kit" },
       { label: "GitHub", href: "https://github.com/aydemir0/codex-engineering-kit", external: true },
     ],
     level: 2,

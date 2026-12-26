@@ -1,17 +1,16 @@
 import Link from "next/link";
-import type { Metadata } from "next";
 import { CursiveBrandMark } from "../../components/Navbar";
 import { CycleText } from "../../components/KineticTitle";
 import { ThemeToggle } from "../../components/ThemeToggle";
+import { pageMetadata } from "../../lib/page-metadata";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "How DNS Connects a Domain to a Website | Muhammed Emir Aydın",
   description:
     "Engineering note explaining DNS resolvers, authoritative nameservers, CNAME records, and HTTPS.",
-  alternates: {
-    canonical: "/dns",
-  },
-};
+  path: "/dns",
+  type: "article",
+});
 
 export default function DNSWalkthrough() {
   return (

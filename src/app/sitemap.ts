@@ -1,39 +1,23 @@
 import type { MetadataRoute } from 'next';
 import { SITE_URL } from '../config/site';
 
+/**
+ * lastModified is the day the page's content last changed. Update it by hand:
+ * a date that moves on every request teaches search engines to ignore it.
+ */
+const PAGES = [
+  { path: '/', lastModified: '2026-12-26' },
+  { path: '/recruiter', lastModified: '2026-12-26' },
+  { path: '/projects/codex-engineering-kit', lastModified: '2026-12-26' },
+  { path: '/projects/hit-ai', lastModified: '2026-12-24' },
+  { path: '/projects/emirs-galaxy', lastModified: '2026-12-24' },
+  { path: '/dns', lastModified: '2026-12-24' },
+  { path: '/3d', lastModified: '2026-12-24' },
+];
+
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = SITE_URL;
-  
-  return [
-    {
-      url: `${baseUrl}/`,
-      lastModified: new Date(),
-      changeFrequency: 'monthly',
-      priority: 1,
-    },
-    {
-      url: `${baseUrl}/3d`,
-      lastModified: new Date(),
-      changeFrequency: 'monthly',
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/projects/hit-ai`,
-      lastModified: new Date(),
-      changeFrequency: 'monthly',
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/projects/emirs-galaxy`,
-      lastModified: new Date(),
-      changeFrequency: 'monthly',
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/recruiter`,
-      lastModified: new Date(),
-      changeFrequency: 'monthly',
-      priority: 0.8,
-    },
-  ];
+  return PAGES.map(({ path, lastModified }) => ({
+    url: `${SITE_URL}${path}`,
+    lastModified,
+  }));
 }

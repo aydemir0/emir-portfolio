@@ -1,6 +1,5 @@
 import { caseStudies } from "../../../data/case-studies";
 import Link from "next/link";
-import { Metadata } from "next";
 import { CursiveBrandMark } from "../../../components/Navbar";
 import { ThemeToggle } from "../../../components/ThemeToggle";
 import { CaseStudyTOC } from "../../../components/CaseStudyTOC";
@@ -8,15 +7,15 @@ import { ReadingProgress } from "../../../components/ReadingProgress";
 import { CopyCaseStudyLink } from "../../../components/CopyCaseStudyLink";
 import { CycleText } from "../../../components/KineticTitle";
 import { StudioLiveReel } from "../../../components/StudioLiveReel";
+import { pageMetadata } from "../../../lib/page-metadata";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "Emir's Galaxy Case Study | Muhammed Emir Aydın",
   description:
     "A case study on an interactive 3D portfolio built with Next.js and React Three Fiber.",
-  alternates: {
-    canonical: "/projects/emirs-galaxy",
-  },
-};
+  path: "/projects/emirs-galaxy",
+  type: "article",
+});
 
 export default function EmirsGalaxyCaseStudy() {
   const data = caseStudies.find((c) => c.slug === "emirs-galaxy")!;

@@ -17,6 +17,7 @@ import { WobbleLinesCanvas } from "../components/WobbleLinesCanvas";
 import { community } from "../data/community";
 import { experience } from "../data/experience";
 import { profile } from "../data/profile";
+import { profilePageJsonLd } from "../lib/structured-data";
 import { useFocusTrap } from "../lib/useFocusTrap";
 import styles from "./page.module.css";
 
@@ -303,6 +304,10 @@ export default function Home() {
 
   return (
     <div className={styles.shell}>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(profilePageJsonLd) }}
+      />
       <IntroCurtain />
       <StudioCursor />
       <Navbar
@@ -503,13 +508,7 @@ export default function Home() {
                   </a>
                 </div>
                 <h3 className={styles.railCleanTitle}>
-                  <a
-                    href="https://github.com/aydemir0/codex-engineering-kit"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    Codex Engineering Kit
-                  </a>
+                  <Link href="/projects/codex-engineering-kit">Codex Engineering Kit</Link>
                 </h3>
               </article>
 
@@ -953,6 +952,7 @@ export default function Home() {
                 </div>
                 <div>
                   <Link href="/projects/hit-ai">Hit.AI Study</Link>
+                  <Link href="/projects/codex-engineering-kit">Codex Kit Study</Link>
                   <Link href="/projects/emirs-galaxy">Galaxy Study</Link>
                   <Link href="/recruiter">Recruiter Brief</Link>
                   <Link href="/3d">3D Lab</Link>

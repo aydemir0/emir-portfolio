@@ -1,19 +1,18 @@
 import React from "react";
 import Link from "next/link";
-import type { Metadata } from "next";
 import { ThreeExperience } from "@/components/three/ThreeExperience";
 import { CursiveBrandMark } from "@/components/Navbar";
 import { CycleText } from "@/components/KineticTitle";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { pageMetadata } from "../../lib/page-metadata";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "AI Skill Core - 3D Experience | Muhammed Emir Aydın",
   description:
     "A lightweight WebGL configurator built with React Three Fiber, capability detection, and reduced-motion fallbacks.",
-  alternates: {
-    canonical: "/3d",
-  },
-};
+  path: "/3d",
+  type: "website",
+});
 
 export default function ThreeDPage() {
   return (

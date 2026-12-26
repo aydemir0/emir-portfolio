@@ -17,30 +17,7 @@ import { AskEmirProvider } from "../components/ask-emir/AskEmirProvider";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { SITE_URL } from "../config/site";
-import { profile } from "../data/profile";
-
-const personJsonLd = {
-  "@context": "https://schema.org",
-  "@type": "Person",
-  name: "Muhammed Emir Aydın",
-  alternateName: profile.name,
-  jobTitle: profile.title,
-  url: SITE_URL,
-  email: profile.socials.email,
-  alumniOf: {
-    "@type": "CollegeOrUniversity",
-    name: "Kütahya Dumlupınar University",
-  },
-  sameAs: [profile.socials.github, profile.socials.linkedin],
-  knowsAbout: [
-    "Artificial Intelligence Engineering",
-    "Full-Stack Web Development",
-    "Next.js",
-    "TypeScript",
-    "Flutter",
-    "Interactive 3D Systems",
-  ],
-};
+import { websiteJsonLd } from "../lib/structured-data";
 
 export const viewport: Viewport = {
   themeColor: [
@@ -53,14 +30,14 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: "Muhammed Emir Aydın | AI & Full-Stack Engineer",
   description:
-    "4th-year Computer Engineering student at Kütahya Dumlupınar University. Builds end-to-end AI, web, and mobile systems. Founder of Nef Ajans. Selected engineering work and case studies.",
+    "Software and AI engineer in Türkiye, open to internships and junior roles. Try my AI career assistant, explore open-source tools and get in touch.",
   alternates: {
     canonical: "/",
   },
   openGraph: {
     title: "Muhammed Emir Aydın | AI & Full-Stack Engineer",
     description:
-      "4th-year Computer Engineering student at Kütahya Dumlupınar University. Builds end-to-end AI, web, and mobile systems.",
+      "Software and AI engineer in Türkiye, open to internships and junior roles. Try my AI career assistant and explore my open-source tools.",
     type: "website",
     url: SITE_URL,
     siteName: "Muhammed Emir Aydın",
@@ -69,7 +46,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Muhammed Emir Aydın | AI & Full-Stack Engineer",
     description:
-      "4th-year Computer Engineering student at Kütahya Dumlupınar University. Builds end-to-end AI, web, and mobile systems.",
+      "Software and AI engineer in Türkiye, open to internships and junior roles. Try my AI career assistant and explore my open-source tools.",
   },
 };
 
@@ -93,7 +70,7 @@ export default function RootLayout({
         </a>
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}
         />
         <ThemeProvider attribute="data-theme" defaultTheme="dark" enableSystem={false}>
           <AskEmirProvider>
