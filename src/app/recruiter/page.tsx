@@ -353,6 +353,7 @@ export default function RecruiterPage() {
               ...profile.skills.languages,
               ...profile.skills.web,
               ...profile.skills.ai,
+              ...profile.skills.gpu,
               ...profile.skills.mobile,
               ...profile.skills.testing,
             ].map((skill) => (
@@ -368,6 +369,31 @@ export default function RecruiterPage() {
               </span>
             ))}
           </div>
+        </section>
+
+        {/* 05 / Certifications & Training */}
+        <section className="mb-8">
+          <h3
+            className="text-xs font-mono uppercase tracking-[0.14em] mb-4 print:text-gray-500"
+            style={{ color: "var(--studio-eyebrow)" }}
+          >
+            05 / Certifications &amp; Training
+          </h3>
+          <ul className="grid gap-3 sm:grid-cols-2">
+            {profile.learning.map((item) => (
+              <li
+                key={item.name}
+                className="p-4 rounded-[3px] border text-sm print:border-gray-300 print:bg-transparent"
+                style={{
+                  background: "var(--studio-partner-card)",
+                  borderColor: "var(--studio-rule)",
+                }}
+              >
+                <strong className="block font-medium">{item.name}</strong>
+                <span style={{ color: "var(--studio-muted)" }}>{item.detail}</span>
+              </li>
+            ))}
+          </ul>
         </section>
       </main>
     </div>

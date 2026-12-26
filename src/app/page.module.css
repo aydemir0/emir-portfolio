@@ -1913,3 +1913,56 @@
     transform: none !important;
   }
 }
+
+/* Certifications & training under the experience cards */
+.trainingBlock {
+  margin-top: 3rem;
+}
+
+.trainingHeading {
+  margin: 0 0 1rem;
+  font-size: 1.25rem;
+  font-weight: 500;
+}
+
+.trainingList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  column-gap: 2rem;
+}
+
+.trainingList li {
+  padding: 1rem 0;
+  border-top: 1px solid var(--studio-rule);
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.trainingList strong {
+  font-weight: 500;
+}
+
+.trainingList span {
+  color: var(--studio-muted);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+/* With reduced motion the wipe layer must stay hidden until hover or focus. */
+@media (prefers-reduced-motion: reduce) {
+  .outlineWipeBtn::after {
+    transform: none !important;
+    inset: 0;
+    opacity: 0;
+    transition: none;
+  }
+
+  .outlineWipeBtn:hover::after,
+  .outlineWipeBtn:focus-visible::after {
+    opacity: 1;
+  }
+}

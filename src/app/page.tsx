@@ -894,6 +894,18 @@ export default function Home() {
                 </article>
               ))}
             </div>
+
+            <div className={styles.trainingBlock}>
+              <h3 className={styles.trainingHeading}>Certifications &amp; Training</h3>
+              <ul className={styles.trainingList}>
+                {profile.learning.map((item) => (
+                  <li key={item.name}>
+                    <strong>{item.name}</strong>
+                    <span>{item.detail}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
         </section>
 

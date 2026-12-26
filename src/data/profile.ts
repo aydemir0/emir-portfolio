@@ -50,12 +50,18 @@ export const profile = {
       "evaluation workflows",
       "guardrails",
     ],
+    gpu: ["AMD ROCm", "HIP"],
     mobile: ["Flutter", "Firebase"],
     testing: ["Vitest", "Playwright", "axe", "Git", "GitHub Actions", "Vercel", "CI/CD"],
     hardware: ["Arduino", "IoT", "PLC", "hardware / software diagnostics"],
   },
 
   learning: [
+    {
+      name: "AMD ROCm Certified Associate",
+      detail: "AMD GPU computing with ROCm and HIP · Dec 2026",
+      status: "Certified",
+    },
     {
       name: "Anthropic Academy",
       detail: "AI Fluency for Builders",
@@ -72,7 +78,7 @@ export const profile = {
       status: "Completed",
     },
     {
-      name: "Turkcell Gelecegi Yazanlar",
+      name: "Turkcell Geleceği Yazanlar",
       detail: "Java, C#",
       status: "Completed",
     },

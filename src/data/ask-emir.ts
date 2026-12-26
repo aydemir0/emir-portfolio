@@ -199,7 +199,7 @@ export const ASK_EMIR_ENTRIES: readonly Entry[] = [
       tr: "İş ilanlarını adayın profiliyle karşılaştıran Hit.AI'ı geliştirdim. Codex Engineering Kit ile yapay zekâ destekli kodlamaya kontroller ekliyorum. Tezimde de bir soru için doğru yapay zekâ modelinin nasıl seçileceğini araştırıyorum.",
     },
     keywords: ["llm", "agent", "gpt", "machine learning", "yapay zeka", "ai deneyimi"],
-    next: ["hit-ai", "cek", "thesis"],
+    next: ["hit-ai", "cek", "thesis", "certificates"],
     featured: true,
     status: "published",
   },
@@ -365,6 +365,18 @@ export const ASK_EMIR_ENTRIES: readonly Entry[] = [
     keywords: ["certificate", "internship", "ai fluency", "sertifika", "staj"],
     next: ["ai-experience", "hit-ai", "experience"],
     actions: [{ type: "link", label: { en: "Front-end AI certificate", tr: "Front-end AI sertifikası" }, target: "/certificates/flyrank-front-end-ai-engineering.pdf" }, { type: "link", label: { en: "AI Fluency certificate", tr: "AI Fluency sertifikası" }, target: "/certificates/flyrank-ai-fluency.pdf" }],
+    status: "published",
+  },
+  {
+    id: "certificates",
+    category: "experience",
+    question: { en: "Which certificates do you have?", tr: "Hangi sertifikaların var?" },
+    answer: {
+      en: "The newest is AMD ROCm Certified Associate, which covers programming AMD graphics cards for AI work. I also have the Google Cybersecurity Certificate and two FlyRank certificates, in Front-end AI Engineering and AI Fluency.",
+      tr: "En yenisi AMD ROCm Certified Associate. AMD ekran kartlarını yapay zekâ işleri için programlamayı kapsıyor. Google Cybersecurity sertifikam ve FlyRank'ten Front-end AI Engineering ile AI Fluency sertifikalarım da var.",
+    },
+    keywords: ["amd", "rocm", "hip", "gpu", "google", "cybersecurity", "certification", "training", "sertifika", "eğitim", "ekran kartı", "siber güvenlik"],
+    next: ["flyrank", "learning", "ai-experience"],
     status: "published",
   },
   {
@@ -590,11 +602,11 @@ export const ROLE_PROFILES: readonly RoleProfile[] = [
       },
       {
         text: {
-          en: "I completed FlyRank's AI internship program.",
-          tr: "FlyRank'in yapay zekâ staj programını tamamladım.",
+          en: "I'm an AMD ROCm Certified Associate and completed FlyRank's AI internship program.",
+          tr: "AMD ROCm Certified Associate sertifikam var, FlyRank'in yapay zekâ staj programını da tamamladım.",
         },
-        label: { en: "Certificate", tr: "Sertifika" },
-        href: "/certificates/flyrank-ai-fluency.pdf",
+        label: { en: "My certificates", tr: "Sertifikalarım" },
+        entryId: "certificates",
       },
     ],
     limit: {
