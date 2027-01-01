@@ -475,7 +475,10 @@ export function HeroKineticName({
   return (
     <h1
       ref={headingRef}
-      className={headingClassName}
+      className={`notranslate ${headingClassName ?? ""}`}
+      // The letters are separate elements, so a translator would treat "a" as the English word.
+      translate="no"
+      aria-label={srText}
       style={{ ["--transition-ms" as string]: `${HERO_NAME_CONFIG.transitionMs}ms` }}
     >
       {lettersByWord.map((chars, wordIdx) => (
