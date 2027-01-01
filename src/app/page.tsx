@@ -974,7 +974,11 @@ export default function Home() {
             </div>
 
             <div className={styles.sayHelloBar}>
-              <h2 className={styles.sayHelloMassive}>
+              <h2
+                className={`notranslate ${styles.sayHelloMassive}`}
+                translate="no"
+                aria-label="Say Hello!"
+              >
                 <span>S</span>
                 <em className={styles.loraGlyph}>a</em>
                 <span>y Hello!</span>

@@ -584,7 +584,11 @@ export function CycleText({
   }, [animate]);
 
   return (
-    <span className={className} aria-hidden="true">
+    <span
+      className={`notranslate ${className}`}
+      translate="no"
+      aria-hidden="true"
+    >
       {text.split("").map((ch, idx) => {
         if (ch === " ") {
           return <span key={`sp-${idx}`}> </span>;

@@ -1,8 +1,8 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { HeroKineticName } from "../components/KineticTitle";
+import { CycleText, HeroKineticName } from "../components/KineticTitle";
 
-describe("hero name and browser translation", () => {
+describe("letter-split text and browser translation", () => {
   it("is excluded from translation and read as one full name", () => {
     render(
       <HeroKineticName
@@ -18,5 +18,11 @@ describe("hero name and browser translation", () => {
     for (const letter of heading.querySelectorAll("[data-font]")) {
       expect(letter.closest('[aria-hidden="true"]')).not.toBeNull();
     }
+  });
+
+  it("keeps other letter-split headings out of translation too", () => {
+    const { container } = render(<CycleText text="What I build" animate={false} />);
+    expect(container.firstChild).toHaveAttribute("translate", "no");
+    expect(container.firstChild).toHaveClass("notranslate");
   });
 });
